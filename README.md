@@ -43,6 +43,7 @@ el plano 0 se verifica en el fotograma 92 (00:00:03:20). Imagen: © Blender Foun
  L6  agente ─────── skill/SKILL.md: observa, reúne evidencia, propone referencias, adapta el plan
  REF match-ref ──── fotograma exacto en la película → [V]
  QA  compare ────── réplica vs original → 0–100 (video, foto o audio)
+ OUT check ──────── specs oficiales de subida (Reels, TikTok, TikTok Ads) + comando ffmpeg para corregir
  DAILY ──────────── CI diario: dependencias nuevas + tests + enlaces del catálogo + .skill fresco
 ```
 
@@ -85,6 +86,7 @@ revideo match-ref runs/mi-reel refs/pelicula.npz
 # 3. Tras hacer tu réplica
 revideo analyze replica.mp4 -o runs/mi-reel-replica
 revideo compare runs/mi-reel runs/mi-reel-replica      # fidelidad 0–100 por componente
+revideo check replica.mp4 --platform reels --fix       # ¿cumple las specs oficiales de subida? corrige si no
 
 revideo report runs/mi-reel                            # regenerar informes
 revideo plan runs/mi-reel                              # regenerar el plan de réplica
@@ -97,6 +99,7 @@ revideo tools                                          # catálogo de herramient
 | `index-ref` | Huella perceptual de una película (solo hashes, no imágenes) |
 | `match-ref` | Fotograma exacto por plano; se fusiona en `analysis.json` e informes |
 | `compare` | Fidelidad 0–100 de una réplica. Video: ritmo 30 %, color 30 %, encuadre 15 %, cámara 15 %, sonido 10 % · foto: color, encuadre, óptica · audio: tempo, tonalidad, espectro, dinámica |
+| `check` | Comprueba un MP4/MOV contra las specs oficiales de Instagram Reels (API de publicación), TikTok (Content Posting API), TikTok In-Feed y TopView: códec, croma 4:2:0, fps, tamaño, bitrate, audio, duración, peso, `moov` al inicio, listas de edición. Cada regla cita la URL oficial y la fecha de lectura. `--fix` recodifica con ffmpeg y vuelve a comprobar; código de salida 1 si falla |
 | `plan` | Plan de réplica por presupuesto y condiciones |
 | `tools` | Catálogo de herramientas (modelo de precio y enlace oficial; precios **no** verificados) |
 | `report` | Regenera `report.md` y `report.html` |
