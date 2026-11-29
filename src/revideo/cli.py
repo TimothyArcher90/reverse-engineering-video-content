@@ -60,6 +60,17 @@ def main(argv=None) -> int:
     pl = sub.add_parser("plan", help="(re)write replication_plan.md: per-shot specs, grade recipe, gear and tools per budget")
     pl.add_argument("analysis_dir")
 
+    ck = sub.add_parser("check", help="check a video against the official Instagram Reels / TikTok upload specs")
+    ck.add_argument("video")
+    ck.add_argument(
+        "--platform",
+        action="append",
+        choices=["reels", "tiktok", "tiktok-ads", "tiktok-topview"],
+        help="profile to check (repeatable; default: all)",
+    )
+    ck.add_argument("--fix", action="store_true", help="re-encode a failing file with ffmpeg and check the result")
+    ck.add_argument("--json", action="store_true")
+
     sub.add_parser("tools", help="list the tool catalog used by replication plans")
     sub.add_parser("doctor", help="check dependencies")
 
@@ -113,6 +124,30 @@ def main(argv=None) -> int:
         for t in cat["tools"]:
             print(f"- {t['name']:<22} {t['category']:<12} {'/'.join(t['tiers']):<20} {t['pricing_model']:<40} {t['url']}")
         return 0
+
+    if args.cmd == "check":
+        import subprocess
+
+        from .delivery import check_all, fix_command, to_markdown
+        from .video import find_ffmpeg
+
+        res = check_all(args.video, args.platform)
+        print(json.dumps(res, indent=2, ensure_ascii=False) if args.json else to_markdown(res))
+        ok = {name: r["ok"] for name, r in res.items()}
+        if args.fix and not all(ok.values()):
+            exe = find_ffmpeg()
+            if not exe:
+                print("ffmpeg not found: run the command above by hand")
+                return 1
+            for name, r in res.items():
+                if r["ok"]:
+                    continue
+                cmd = fix_command(args.video, name, r["probe"], ffmpeg=exe)
+                subprocess.run(cmd, check=True, capture_output=True)
+                again = check_all(cmd[-1], [name])[name]
+                ok[name] = again["ok"]
+                print(f"fixed → {cmd[-1]}: {'PASS' if again['ok'] else 'still failing: ' + ', '.join(again['fails'])}")
+        return 0 if all(ok.values()) else 1  # with --fix: 0 when every fixed file passes
 
     if args.cmd == "index-ref":
         from .references import index_reference

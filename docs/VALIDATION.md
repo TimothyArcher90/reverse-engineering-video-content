@@ -4,7 +4,7 @@ What has been tested, how, and what the numbers were. Anything not listed here i
 
 ## 1. Automated tests (CI, every push)
 
-34 tests on synthetic videos, photos and audio with known ground truth (`tests/`):
+47 tests on synthetic videos, photos and audio with known ground truth (`tests/`):
 
 | Area | What is asserted |
 |---|---|
@@ -31,6 +31,11 @@ What has been tested, how, and what the numbers were. Anything not listed here i
 | Catalog | No price figures, HTTPS links, unique names, `prices_verified: false` |
 | Photo/audio compare | Identical input ≥ 99; photo vs audio refused |
 | Skill package | Built `.skill` unzipped and run with installs disabled → analysis from the bundled source |
+| Delivery: probe | ffmpeg-encoded 540×960 30 fps H.264 4:2:0 + AAC 48 kHz stereo → codec, size, chroma, 30.0 fps, 48 kHz, 2 ch and duration read back exactly from the boxes |
+| Delivery: rules | Compliant file passes Reels, TikTok and In-Feed. A 4:2:2, 44.1 kHz mono export without `faststart` and with edit lists fails Reels on **exactly** chroma, `moov` position and edit lists, and passes TikTok. 2048×1152 at 20 fps fails on exactly width and frame rate. OpenCV `mp4v` fails on codec. A 4 s file fails TopView on duration and bitrate |
+| Delivery: fix | Running the generated ffmpeg command, then checking again → passes (Reels: 48 kHz stereo, 1920 wide, 30 fps; TopView: CBR file ≥ 2,500 kbps). Passes with the system ffmpeg and with imageio-ffmpeg's n9.0.2 build |
+| Delivery: structure | Hand-built MP4 with a 90° rotation matrix → display size 1080×1920; `moov` after `mdat` → flagged |
+| Delivery: sources | Every profile cites developers.facebook.com, developers.tiktok.com or ads.tiktok.com; the read date is set; no price figures |
 
 CI runs lint (ruff) and the test suite on Linux (3.10, 3.12), macOS and Windows. A daily run repeats the suite on the newest dependencies and checks every catalog link.
 
@@ -50,6 +55,10 @@ recording of fireworks.
 
 ## 3. Not yet validated
 
+- `check` against uploads: no file has been sent to Instagram or TikTok. The verdicts reflect the written specs,
+  not what the apps accept, which is often more (the app accepts more than the publishing API).
+- `check` on phone footage (HEVC, variable frame rate, QuickTime v2 audio): only ffmpeg encodes and hand-built
+  boxes are tested. WebM is identified but not parsed.
 - Feature-length reference films (indexing time and precision with thousands of similar frames).
 - Crops at arbitrary positions/zoom outside the left/center/right windows, speed ramps, heavy text overlays.
 - Face-based shot size on real faces (Haar cascade; OpenCV 4.x only).

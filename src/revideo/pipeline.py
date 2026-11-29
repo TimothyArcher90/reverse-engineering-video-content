@@ -107,6 +107,11 @@ def analyze(
     _log("L4 forensics (container tags, XMP, tool fingerprints)", quiet)
     meta = forensics.gather(video, acq["meta"])
 
+    _log("L4b delivery (official Reels / TikTok upload specs)", quiet)
+    from .delivery import summary as delivery_summary
+
+    deliv = delivery_summary(video)
+
     _log("L5 global fingerprint", quiet)
     fp = fingerprint(info, shot_list, per_shot, all_frames, audio_rep)
 
@@ -121,6 +126,7 @@ def analyze(
         },
         "fingerprint": fp,
         "forensics": meta,
+        "delivery": deliv,
         "shots": per_shot,
         "transcript": transcript,
         "audio": audio_rep,

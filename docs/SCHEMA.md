@@ -58,6 +58,8 @@ audio                     {duration_sec, loudness_mean_dbfs, loudness_peak_dbfs,
                            spectral {energy_share_pct {band: %}, spectral_centroid_hz, brightness_guess,
                                      crest_factor_db}} | {error}
 forensics                 see "forensics" below
+delivery                  {reels|tiktok|tiktok-ads|tiktok-topview: {ok, fails[], warnings[], source, checked}}
+                          | {error}  official upload specs (data/delivery_specs.json); full detail: `revideo check`
 artifacts                 {keyframes_dir, contact_sheet}
 evidence_legend           which fields carry which evidence level
 ```

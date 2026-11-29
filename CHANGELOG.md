@@ -3,6 +3,23 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **`revideo check`** (`delivery.py`): checks a video against the official upload specs of Instagram Reels
+  (Content Publishing API), TikTok (Content Posting API), TikTok In-Feed ads and TikTok TopView. It reads the
+  MP4/MOV structure directly, no ffprobe: codec, chroma subsampling, frame rate, display size (with
+  rotation), video/audio/total bitrate, audio codec/rate/channels, duration, file size, `moov` before
+  `mdat`, and edit lists. Each rule reports pass / fail / warn / unchecked. Rules the spec lists but the
+  file cannot show (closed GOP, progressive scan) are reported as unchecked rather than guessed.
+- `--fix` re-encodes a failing file with ffmpeg and checks the result again; the exit code is 0 only if
+  every result passes. The command it uses is printed too: H.264 4:2:0, AAC 48 kHz stereo, `+faststart`,
+  no edit lists, plus scaling, frame rate and CBR only where a rule needs them.
+- `src/revideo/data/delivery_specs.json`: every limit with the official URL it comes from and the date it
+  was read (2026-11-29).
+- `analysis.json → delivery`: per-platform verdict for the analyzed source. `replication_plan.md` for
+  videos gains a **Deliver** section.
+
 ## [0.3.0] — 2026-09-25
 
 The master-copycat release: photos and sound as well as video, everything the file says about how it

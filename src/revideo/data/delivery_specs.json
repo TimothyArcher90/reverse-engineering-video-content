@@ -1,0 +1,66 @@
+{
+  "checked": "2026-11-29",
+  "note": "Every limit below is quoted from the official page in `source`, read on `checked`. Platforms change these pages; re-read them before relying on a number. In-app uploads are often more lenient than the publishing APIs.",
+  "profiles": {
+    "reels": {
+      "label": "Instagram Reels (Content Publishing API)",
+      "source": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media",
+      "source_updated": null,
+      "scope": "Meta's published spec for Reels sent through the Instagram API. It is the strictest official Reels spec Meta publishes; the app itself accepts more.",
+      "containers": ["mp4", "mov"],
+      "video_codecs": ["h264", "hevc"],
+      "chroma": "4:2:0",
+      "fps": [23, 60],
+      "max_width": 1920,
+      "aspect_recommended": "9:16",
+      "video_bitrate_max_kbps": 25000,
+      "audio_codecs": ["aac"],
+      "audio_sample_rate_max": 48000,
+      "audio_channels_max": 2,
+      "audio_bitrate_kbps": 128,
+      "duration_s": [3, 900],
+      "file_size_max_mb": 300,
+      "moov_first": true,
+      "no_edit_lists": true,
+      "unchecked": ["progressive scan", "closed GOP"]
+    },
+    "tiktok": {
+      "label": "TikTok post (Content Posting API)",
+      "source": "https://developers.tiktok.com/doc/content-posting-api-media-transfer-guide",
+      "source_updated": null,
+      "scope": "TikTok's published video restrictions for posts uploaded through its API. Durations: all creators can post 3 min; some accounts have 5 or 10 min, which this check cannot see.",
+      "containers": ["mp4", "mov", "webm"],
+      "video_codecs": ["h264", "hevc", "vp8", "vp9"],
+      "fps": [23, 60],
+      "min_side": 360,
+      "max_side": 4096,
+      "aspect_recommended": "9:16",
+      "duration_s": [null, 180],
+      "file_size_max_mb": 4096
+    },
+    "tiktok-ads": {
+      "label": "TikTok Auction In-Feed ad (non-Spark)",
+      "source": "https://ads.tiktok.com/help/article/video-ads-specifications?lang=en",
+      "source_updated": "2026-06",
+      "scope": "Non-Spark in-feed ads. Spark Ads (boosted organic posts) have no duration limit.",
+      "containers": ["mp4", "mov", "mpeg", "3gp", "avi"],
+      "min_resolution": {"9:16": [540, 960], "16:9": [960, 540], "1:1": [640, 640]},
+      "aspect_recommended": "9:16",
+      "duration_s": [null, 600],
+      "file_size_max_mb": 500,
+      "total_bitrate_min_kbps": 516
+    },
+    "tiktok-topview": {
+      "label": "TikTok TopView ad",
+      "source": "https://ads.tiktok.com/help/article/tiktok-reservation-topview?lang=en",
+      "source_updated": "2026-10",
+      "scope": "TopView (reservation) ads. TikTok recommends 9-15 s; the hard range is 5-60 s.",
+      "containers": ["mp4", "mov", "mpeg", "3gp"],
+      "min_resolution": {"9:16": [540, 960]},
+      "aspect_required": "9:16",
+      "duration_s": [5, 60],
+      "file_size_max_mb": 500,
+      "total_bitrate_min_kbps": 2500
+    }
+  }
+}

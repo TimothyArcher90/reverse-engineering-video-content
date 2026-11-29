@@ -44,8 +44,9 @@ $RV analyze "<file-or-url>" -o runs/<name>     # video, photo (.jpg/.png/.webp�
 - Outputs: `analysis.json` (schema: `docs/SCHEMA.md` in the repo), `report.html`, `report.md` and
   `replication_plan.md` for every input. Videos also get `dossier.md` (template),
   `contact_sheet.jpg`, `keyframes/`, and `audio.wav`.
-- Other commands: `index-ref`/`match-ref` (exact film frame), `compare` (replica score),
-  `plan` (rewrite the plan), `tools` (catalog), `report`, `doctor`.
+- Other commands: `check` (official Reels/TikTok upload specs, `--fix`), `index-ref`/`match-ref`
+  (exact film frame), `compare` (replica score), `plan` (rewrite the plan), `tools` (catalog),
+  `report`, `doctor`.
 - Useful video flags: `--threshold 0.2` gives more cuts and `0.45` fewer. `--engine scenedetect`
   uses a different cut detector, and `--whisper small` transcribes when there are no subtitles.
   Say which setting you used.
@@ -116,6 +117,21 @@ $RV analyze replica.mp4 -o runs/<name>-replica
 $RV compare runs/<name> runs/<name>-replica
 ```
 Report the 0–100 score and which component to fix first. Iterate on the lowest one.
+
+### 8. Deliver (Reels, TikTok, ads)
+Before the user uploads, check the export against the official specs:
+```bash
+$RV check replica.mp4 --platform reels --platform tiktok --fix
+```
+- Quote the failing rules and say which spec page each comes from, with its read date (both are
+  printed). `--fix` writes `<name>_<platform>.mp4` and checks it again.
+- Two failures need an edit decision, not an encode: a duration outside the range, and an aspect
+  ratio that must be 9:16. Say so.
+- Rules marked `?` (closed GOP, progressive scan) are not measured: don't claim them as passing.
+- The Reels profile is Meta's publishing-API spec, which is stricter than the app. A file that
+  fails it may still upload in the app, so present a failure as a risk, not a certain rejection.
+- `analysis.json → delivery` holds the same verdicts for the analyzed source. A file the platform
+  re-encoded tells you about the platform's encode, not the creator's original export.
 
 ## Output to the user (their language)
 1. A 5–8 line teardown: what it is, the core trick, top references and tools, with tags.
