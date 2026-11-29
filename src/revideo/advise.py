@@ -280,6 +280,18 @@ def plan(r: dict) -> str:
         "Analyze your version and score it against the original: `analyze replica -o runs/x-replica` then `compare runs/x runs/x-replica`. "
         "Fix the lowest-scoring component first.",
     ]
+    if kind == "video":
+        L += [
+            "",
+            "## Deliver",
+            "Before uploading, check the export against the official specs and re-encode if needed: "
+            "`check replica.mp4 --platform reels --platform tiktok --fix`.",
+        ]
+        deliv = r.get("delivery") or {}
+        for name, d in deliv.items():
+            if isinstance(d, dict) and "ok" in d:
+                verdict = "passes" if d["ok"] else f"fails: {', '.join(d['fails'])}"
+                L.append(f"- The source file as analyzed {verdict} for `{name}` [M] (spec {d['source']}, read {d['checked']})")
     return "\n".join(L) + "\n"
 
 
