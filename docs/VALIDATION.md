@@ -4,7 +4,7 @@ What has been tested, how, and what the numbers were. Anything not listed here i
 
 ## 1. Automated tests (CI, every push)
 
-34 tests on synthetic videos, photos and audio with known ground truth (`tests/`):
+49 tests on synthetic videos, photos and audio with known ground truth (`tests/`):
 
 | Area | What is asserted |
 |---|---|
@@ -27,6 +27,7 @@ What has been tested, how, and what the numbers were. Anything not listed here i
 | Composite vs lens | Sharp square pasted on a blur → falloff *abrupt* (2.0 % of short side); radial defocus ramp → *gradual* (4.5 %) |
 | Photo subject | In-focus box located on the pasted square; still-image prompts carry no motion negatives |
 | Key / tempo | A-minor triad at 120 BPM → A minor (or relative C major), 120 ± 1.5 BPM (reads 120.0) |
+| AI model prompts | Known clip splits: Veo 3.1 12 s → 8+4, 9 s → 6+4 (trim 1), 1.2 s → 4 (trim 2.8); Runway Gen-4.5 12 s → 6+6, 25 s → 9+8+8, 0.4 s → 2; Seedance 2.5 25 s → 25, 31 s → 16+15. Ratios: 2.39:1 on Veo → 16:9 + keep 74 % of the height; 9:16 on Runway → `720:1280`, no crop; 4:5 on Seedance → 3:4 + keep 94 %. Runway prompt ≤ 1000 UTF-16 units; Veo negatives carry no "no/don't"; 6 reel shots (1–20 s) → 2 Seedance multi-shot generations; Sora 2 never targeted; every model has an https source and a check date; `.skill` ships the limits |
 | Plans | Every measured shot appears with its duration; measured pan reaches the shot list; all tiers present |
 | Catalog | No price figures, HTTPS links, unique names, `prices_verified: false` |
 | Photo/audio compare | Identical input ≥ 99; photo vs audio refused |
@@ -49,6 +50,10 @@ recording of fireworks.
 | Timings (4-core container) | — | index 5 s film 0.3 s · analyze 3 s reel 1.4 s · match 0.5 s · analyze 39 s clip 2.4 s |
 
 ## 3. Not yet validated
+
+- AI model prompts: the limits are copied from official docs (checked 2026-11-30) but no paid
+  generation was run here, so prompt *quality* per model is not measured. Re-check the limits in
+  `video_models.json` before a paid run; Kling's capability page did not render, so it is not included.
 
 - Feature-length reference films (indexing time and precision with thousands of similar frames).
 - Crops at arbitrary positions/zoom outside the left/center/right windows, speed ramps, heavy text overlays.

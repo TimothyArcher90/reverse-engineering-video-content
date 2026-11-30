@@ -219,6 +219,9 @@ def plan(r: dict) -> str:
             L.append(f"\n**Shot {s['index']}** ({s['duration_sec']} s, keyframe `{s.get('keyframes', {}).get('mid', '')}`)")
             L.append(f"- prompt: `{p['prompt']}`")
             L.append(f"- negative: `{p['negative']}`")
+        from .prompting import prompt_pack, to_markdown
+
+        L += ["", "## 7. Prompts per AI video model (`prompts.json`)", *to_markdown(prompt_pack(r))]
     elif kind == "image":
         im, g, o = r["image"], r["grade"], r["optics"]
         L += [
@@ -324,4 +327,8 @@ def write_plan(analysis_dir: str) -> str:
     path = os.path.join(analysis_dir, "replication_plan.md")
     with open(path, "w", encoding="utf-8") as f:
         f.write(plan(r))
+    if r.get("kind", "video") == "video" and r.get("shots"):
+        from .prompting import write_prompts
+
+        write_prompts(analysis_dir)
     return path

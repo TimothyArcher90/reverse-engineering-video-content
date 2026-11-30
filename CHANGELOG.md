@@ -3,6 +3,24 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Model-aware AI prompt pack** (`prompting.py`, `prompts.json`, `revideo prompts`): every measured shot
+  becomes a prompt fitted to each current AI video model's *official* limits, stored with URL and
+  check date in `src/revideo/data/video_models.json` (Veo 3.1, Runway Gen-4.5, Seedance 2.5).
+  - Shot durations snap to the lengths the model renders: fewest generations, then least footage to
+    trim (12 s → 8 + 4 s on Veo 3.1, 6 + 6 s on Runway Gen-4.5, 12 s on Seedance 2.5).
+  - The measured aspect ratio maps to the nearest accepted ratio, with the crop to apply afterwards
+    (2.39:1 scope on Veo → 16:9, keep the middle 74 % of the height).
+  - Prompts follow each vendor's guide: Veo gets one sentence per component, audio in its own sentence
+    and negatives as a plain list; Runway gets camera + subject + motion, capped at 1000 UTF-16 units,
+    with no negative field (its API has none); Seedance gets time-ranged lines, and consecutive short
+    reel shots are grouped into one multi-shot generation of up to 30 s.
+  - Shut-down models are never targeted: Sora 2 (API shut down on 2026-09-24) is listed as unavailable
+    with the source. Kling is left out until its official limits can be read.
+- `replication_plan.md` § 7 summarises the pack per model; `revideo prompts --list` prints the limits and sources.
+
 ## [0.3.0] — 2026-09-25
 
 The master-copycat release: photos and sound as well as video, everything the file says about how it

@@ -126,4 +126,6 @@ subject                    null | {box_norm, box_px, palette, grade}   the in-fo
 source {input, platform, file} · forensics · audio (as above, cuts_* = null) · transcript
 ```
 
-Every run folder also gets `replication_plan.md` (see `revideo plan`).
+Every run folder also gets `replication_plan.md` (see `revideo plan`). Video runs also get `prompts.json`
+(see `revideo prompts`): `models[]` with `ratio`, `crop`, `shots[].clips[]` (`seconds`, `prompt`, `negative`),
+optional multi-shot `sequences[]`, plus `unavailable[]` (shut-down models) with sources.

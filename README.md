@@ -88,6 +88,7 @@ revideo compare runs/mi-reel runs/mi-reel-replica      # fidelidad 0–100 por c
 
 revideo report runs/mi-reel                            # regenerar informes
 revideo plan runs/mi-reel                              # regenerar el plan de réplica
+revideo prompts runs/mi-reel --model veo-3.1           # prompts listos para un modelo concreto
 revideo tools                                          # catálogo de herramientas por presupuesto
 ```
 
@@ -98,6 +99,7 @@ revideo tools                                          # catálogo de herramient
 | `match-ref` | Fotograma exacto por plano; se fusiona en `analysis.json` e informes |
 | `compare` | Fidelidad 0–100 de una réplica. Video: ritmo 30 %, color 30 %, encuadre 15 %, cámara 15 %, sonido 10 % · foto: color, encuadre, óptica · audio: tempo, tonalidad, espectro, dinámica |
 | `plan` | Plan de réplica por presupuesto y condiciones |
+| `prompts` | `prompts.json`: prompts por modelo de video IA (Veo 3.1, Runway Gen-4.5, Seedance 2.5) ajustados a sus límites oficiales: duraciones de clip, relación de aspecto + recorte, longitud máxima. `--model`, `--list` |
 | `tools` | Catálogo de herramientas (modelo de precio y enlace oficial; precios **no** verificados) |
 | `report` | Regenera `report.md` y `report.html` |
 | `doctor` | Comprueba dependencias |
