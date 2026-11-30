@@ -60,6 +60,11 @@ def main(argv=None) -> int:
     pl = sub.add_parser("plan", help="(re)write replication_plan.md: per-shot specs, grade recipe, gear and tools per budget")
     pl.add_argument("analysis_dir")
 
+    pr = sub.add_parser("prompts", help="(re)write prompts.json: per-shot prompts fitted to official AI video model limits")
+    pr.add_argument("analysis_dir", nargs="?")
+    pr.add_argument("--model", action="append", help="model id (repeatable), e.g. veo-3.1, runway-gen4.5, seedance-2.5")
+    pr.add_argument("--list", action="store_true", help="list the models and the limits used, with their sources")
+
     sub.add_parser("tools", help="list the tool catalog used by replication plans")
     sub.add_parser("doctor", help="check dependencies")
 
@@ -103,6 +108,31 @@ def main(argv=None) -> int:
         from .advise import write_plan
 
         print(f"replication plan → {write_plan(args.analysis_dir)}")
+        return 0
+
+    if args.cmd == "prompts":
+        from .prompting import load_models, write_prompts
+
+        if args.list:
+            data = load_models()
+            print(f"limits checked {data['checked']}")
+            for m in data["models"]:
+                if m.get("status") != "available":
+                    print(f"- {m['id']:<14} {m['status']}: {m.get('status_note', '')} {m['sources'][0]['url']}")
+                    continue
+                d = m["durations"]
+                secs = "/".join(map(str, d["values"])) if "values" in d else f"{d['min']}–{d['max']}"
+                print(f"- {m['id']:<14} {secs} s · {', '.join(m['ratios'])} · {m['sources'][0]['url']}")
+            return 0
+        if not args.analysis_dir:
+            print("give an analysis dir (or --list)", file=sys.stderr)
+            return 2
+        known = {m["id"] for m in load_models()["models"]}
+        bad = [x for x in args.model or [] if x not in known]
+        if bad:
+            print(f"unknown model(s): {', '.join(bad)} · known: {', '.join(sorted(known))}", file=sys.stderr)
+            return 2
+        print(f"prompts → {write_prompts(args.analysis_dir, args.model)}")
         return 0
 
     if args.cmd == "tools":

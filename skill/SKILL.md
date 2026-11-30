@@ -43,9 +43,9 @@ $RV analyze "<file-or-url>" -o runs/<name>     # video, photo (.jpg/.png/.webp�
   continue with what you can see, tagging the missing measurements [?].
 - Outputs: `analysis.json` (schema: `docs/SCHEMA.md` in the repo), `report.html`, `report.md` and
   `replication_plan.md` for every input. Videos also get `dossier.md` (template),
-  `contact_sheet.jpg`, `keyframes/`, and `audio.wav`.
+  `contact_sheet.jpg`, `keyframes/`, `audio.wav` and `prompts.json` (per-model AI prompts).
 - Other commands: `index-ref`/`match-ref` (exact film frame), `compare` (replica score),
-  `plan` (rewrite the plan), `tools` (catalog), `report`, `doctor`.
+  `plan` (rewrite the plan), `prompts` (per-model AI prompts → `prompts.json`), `tools` (catalog), `report`, `doctor`.
 - Useful video flags: `--threshold 0.2` gives more cuts and `0.45` fewer. `--engine scenedetect`
   uses a different cut detector, and `--whisper small` transcribes when there are no subtitles.
   Say which setting you used.
@@ -99,6 +99,12 @@ the probable workflow: capture → edit → grade → sound → graphics → exp
 Start from `replication_plan.md`. It already holds the per-shot specs, rigs per tier, grade recipe,
 optics, tools per tier and an AI prompt per shot. Then:
 - Fill each prompt's `[subject]` from what you saw in that shot's keyframe.
+- For the AI path on video, use `prompts.json` (plan § 7), not the generic § 6 prompt: it already
+  splits each shot into clip lengths the model renders, maps the aspect ratio (with the crop to apply
+  afterwards) and writes the prompt in that model's structure. `$RV prompts runs/<name> --model veo-3.1`
+  narrows it; `$RV prompts --list` shows the limits and their official sources with the check date.
+  Never send work to a model listed as unavailable (e.g. Sora 2, shut down). If you have web access,
+  re-check the model's limits page before a paid run and say when you checked.
 - Adapt to any condition the user stated: budget, gear they own, phone vs camera, solo vs crew,
   location, time of day, deadline, AI-only. With no conditions stated, give all three tiers
   (phone / creator / pro) plus the AI path.

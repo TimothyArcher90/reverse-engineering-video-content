@@ -1,0 +1,78 @@
+{
+  "about": "Generation limits of AI video models, copied from each vendor's official documentation on the date in sources[].checked. prompts.json uses them to snap shot durations to lengths the model can render, map the measured aspect ratio to a ratio the model accepts, and cap prompt length. Values not stated by the vendor are null (unknown), never guessed. Re-check the URLs before relying on them: these limits change with every model release.",
+  "checked": "2026-11-30",
+  "not_included": [
+    {
+      "name": "Kling",
+      "reason": "the official capability map (https://kling.ai/document-api/guides/capability-map/video) did not render on 2026-11-30, so durations and ratios could not be confirmed"
+    }
+  ],
+  "models": [
+    {
+      "id": "veo-3.1",
+      "name": "Google Veo 3.1",
+      "vendor": "Google (Vertex AI / Gemini API)",
+      "status": "available",
+      "api_model_ids": ["veo-3.1-generate-001", "veo-3.1-fast-generate-001", "veo-3.1-lite-generate-001"],
+      "durations": {"values": [4, 6, 8]},
+      "ratios": ["16:9", "9:16"],
+      "fps": 24,
+      "max_prompt_chars": null,
+      "native_audio": true,
+      "negative_prompt": true,
+      "multi_shot": false,
+      "prompt_style": "veo",
+      "notes": "Reference-image-to-video renders 8 s only. Output 720p/1080p (4K on the standard model).",
+      "sources": [
+        {"url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/veo/3-1-generate", "checked": "2026-11-30"},
+        {"url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/video/video-gen-prompt-guide", "checked": "2026-11-30"}
+      ]
+    },
+    {
+      "id": "runway-gen4.5",
+      "name": "Runway Gen-4.5",
+      "vendor": "Runway (API)",
+      "status": "available",
+      "api_model_ids": ["gen4.5"],
+      "durations": {"min": 2, "max": 10, "integer": true},
+      "ratios": ["1280:720", "720:1280"],
+      "ratios_image_to_video": ["1280:720", "720:1280", "1104:832", "960:960", "832:1104", "1584:672"],
+      "fps": null,
+      "max_prompt_chars": 1000,
+      "native_audio": null,
+      "negative_prompt": false,
+      "multi_shot": false,
+      "prompt_style": "runway",
+      "notes": "promptText is capped at 1000 UTF-16 code units. Text-to-video takes only 1280:720 and 720:1280; image-to-video adds 4:3, 1:1, 3:4 and 1584:672 (~2.36:1). The API has no negative prompt field: describe what you want.",
+      "sources": [
+        {"url": "https://docs.dev.runwayml.com/api/", "checked": "2026-11-30"},
+        {"url": "https://help.runwayml.com/hc/en-us/articles/46974685288467", "checked": "2026-11-30"}
+      ]
+    },
+    {
+      "id": "seedance-2.5",
+      "name": "ByteDance Seedance 2.5",
+      "vendor": "BytePlus ModelArk",
+      "status": "available",
+      "api_model_ids": ["dreamina-seedance-2-5-260628", "dreamina-seedance-2-5-flash-261115"],
+      "durations": {"min": 4, "max": 30, "integer": true},
+      "ratios": ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+      "fps": null,
+      "max_prompt_chars": null,
+      "native_audio": true,
+      "negative_prompt": null,
+      "multi_shot": true,
+      "prompt_style": "seedance",
+      "notes": "duration -1 lets the model choose within 4-30 s; ratio 'adaptive' follows the input image. The documentation's examples write several shots in one prompt with time ranges ('0-5 seconds: ...').",
+      "sources": [{"url": "https://docs.byteplus.com/docs/en/modelark/seedance-2-5.md", "checked": "2026-11-30"}]
+    },
+    {
+      "id": "sora-2",
+      "name": "OpenAI Sora 2",
+      "vendor": "OpenAI (Videos API)",
+      "status": "shut_down",
+      "status_note": "The Sora 2 models and Videos API were shut down on September 24, 2026; OpenAI lists no one-to-one replacement API.",
+      "sources": [{"url": "https://developers.openai.com/api/docs/models/sora-2", "checked": "2026-11-30"}]
+    }
+  ]
+}
