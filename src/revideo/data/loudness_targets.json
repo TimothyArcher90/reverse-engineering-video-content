@@ -1,0 +1,28 @@
+{
+  "checked": "2026-12-01",
+  "note": "Only targets published in an official specification. Instagram and TikTok publish no loudness target in their official video specs (checked on the pages below); for social, match the reference you are copying.",
+  "targets": [
+    {
+      "name": "EBU R 128 (broadcast / festival-style programme)",
+      "integrated_lufs": -23.0,
+      "tolerance_lu": 0.5,
+      "max_true_peak_dbtp": -1.0,
+      "source": "https://tech.ebu.ch/docs/r/r128-2014.pdf",
+      "checked": "2026-12-01"
+    },
+    {
+      "name": "Instagram Reels ads (Meta)",
+      "integrated_lufs": null,
+      "note": "no loudness target in Meta's official Reels ads specs (9:16, < 90 s, bottom 35% free of key elements)",
+      "source": "https://developers.facebook.com/documentation/ads-commerce/marketing-api/creative/reels-ads",
+      "checked": "2026-12-01"
+    },
+    {
+      "name": "TikTok in-feed ads",
+      "integrated_lufs": null,
+      "note": "no loudness target in TikTok's official video ad specifications (page last updated June 2026)",
+      "source": "https://ads.tiktok.com/help/article/video-ads-specifications?lang=en",
+      "checked": "2026-12-01"
+    }
+  ]
+}
