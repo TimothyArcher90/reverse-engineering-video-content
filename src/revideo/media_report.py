@@ -141,10 +141,17 @@ def write_media_reports(r: dict, out_dir: str) -> None:
     else:
         a = r["audio"]
         k, sp = a.get("key_estimate") or {}, a.get("spectral") or {}
+        lu = a.get("loudness") or {}
+        lu_txt = (
+            f"{lu['integrated_lufs']} LUFS · LRA {lu.get('loudness_range_lu')} LU · true peak {lu.get('true_peak_dbtp')} dBTP"
+            if lu.get("integrated_lufs") is not None
+            else "–"
+        )
         L = [
             f"# Measured report (audio) — {title}\n",
             "## Sound",
             f"- Duration {a['duration_sec']} s · tempo ≈ **{a['tempo_bpm_estimate']} BPM** · key ≈ **{k.get('key', '–')}** (r {k.get('confidence_r')}, runner-up {k.get('runner_up')})",
+            f"- Loudness (ITU-R BS.1770-5) **{lu_txt}**",
             f"- Level mean {a['loudness_mean_dbfs']} dBFS · peak {a['loudness_peak_dbfs']} dBFS · crest {sp.get('crest_factor_db')} dB · silence {a['silence_pct']} %",
             f"- Spectrum: {sp.get('energy_share_pct')} · centroid {sp.get('spectral_centroid_hz')} Hz → *{sp.get('brightness_guess')}*",
             f"- {a['note']}",
@@ -159,6 +166,7 @@ def write_media_reports(r: dict, out_dir: str) -> None:
                 [
                     ("Tempo (est.)", f"{a['tempo_bpm_estimate']} BPM"),
                     ("Key (est.)", f"{k.get('key')} · r {k.get('confidence_r')} · runner-up {k.get('runner_up')}"),
+                    ("Loudness (BS.1770-5)", lu_txt),
                     ("Level mean / peak", f"{a['loudness_mean_dbfs']} / {a['loudness_peak_dbfs']} dBFS"),
                     ("Crest factor", f"{sp.get('crest_factor_db')} dB"),
                     ("Energy by band", sp.get("energy_share_pct")),
