@@ -3,6 +3,32 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased] — 2026-12-01
+
+Loudness you can deliver to: the sound of a reel, an ad or a film scene measured with the broadcast
+standard, so a replica can be mixed to the same numbers.
+
+### Added
+- **Loudness meter** (`loudness.py`, numpy only, streamed from a memory-mapped 48 kHz float decode with
+  every channel): ITU-R BS.1770-5 integrated loudness (LUFS, -70 LUFS / -10 LU gating), max momentary
+  (400 ms) and short-term (3 s), Loudness Range (EBU Tech 3342) and true peak (dBTP, 4× oversampling,
+  BS.1770 Annex 2). Channel weights for mono, stereo, 5.0 and 5.1 (LFE excluded).
+- `analysis.json → audio.loudness` for videos and audio files; `fingerprint.integrated_lufs`; reports
+  show it (new "LUFS integrated" tile); plans give the numbers to mix to and the gain against each target.
+- `revideo loudness <file> [--reference run|file] [--json]`: measure any file and print the gain to match.
+- `data/loudness_targets.json`: only targets with an official source and check date. EBU R 128
+  (-23.0 LUFS ±0.5 LU, -1 dBTP). Instagram Reels ads and TikTok ads are listed with **no published
+  loudness target** (their official spec pages were checked 2026-12-01), so plans say "match the reference".
+- `compare`: audio gets a `loudness` component (15 %), video `sound` includes loudness; both report
+  `gain_to_match_db`.
+- 26 tests with published known results: EBU Tech 3341 cases 1–6 and 15–19, Tech 3342 cases 1–4,
+  the BS.1770 -3.01 LKFS reference point, and agreement with FFmpeg's `ebur128` on WAV and AAC.
+
+### Changed
+- Audio compare weights: tempo 30 %, key 20 %, spectrum 20 %, dynamics 15 %, loudness 15 %.
+- SKILL.md step 6: quote `audio.loudness` for the sound mix and only name platform targets that have an
+  official source.
+
 ## [0.3.0] — 2026-09-25
 
 The master-copycat release: photos and sound as well as video, everything the file says about how it

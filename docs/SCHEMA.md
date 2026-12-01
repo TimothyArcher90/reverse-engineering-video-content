@@ -27,6 +27,7 @@ fingerprint
   global_palette          [{hex, share, lab[L,a,b]}]   k-means in CIE Lab, sorted by share
   global_grade            see "grade" below
   tempo_bpm_estimate, cuts_on_beat_ratio
+  integrated_lufs         copy of audio.loudness.integrated_lufs (null without audio)
 shots[]
   index, start_frame, end_frame (exclusive), start_sec, end_sec, duration_sec, start_tc, end_tc
   transition_in           how this shot is entered
@@ -56,7 +57,13 @@ audio                     {duration_sec, loudness_mean_dbfs, loudness_peak_dbfs,
                            cuts_on_onset_ratio, loudness_curve_1s_db[], note,
                            key_estimate {key, confidence_r, runner_up, note},
                            spectral {energy_share_pct {band: %}, spectral_centroid_hz, brightness_guess,
-                                     crest_factor_db}} | {error}
+                                     crest_factor_db},
+                           loudness {standard, sample_rate, channels, channel_weights[], integrated_lufs,
+                                     momentary_max_lufs, short_term_max_lufs, loudness_range_lu,
+                                     true_peak_dbtp, sample_peak_dbfs, short_term_curve_1s_lufs[], note}
+                                     | null (no decoder)} | {error}
+                          loudness: ITU-R BS.1770-5 / EBU R 128, measured on a 48 kHz float decode with
+                          every channel (the mono 22.05 kHz audio.wav is only for tempo/key/onsets)
 forensics                 see "forensics" below
 artifacts                 {keyframes_dir, contact_sheet}
 evidence_legend           which fields carry which evidence level

@@ -4,7 +4,7 @@ What has been tested, how, and what the numbers were. Anything not listed here i
 
 ## 1. Automated tests (CI, every push)
 
-34 tests on synthetic videos, photos and audio with known ground truth (`tests/`):
+60 tests on synthetic videos, photos and audio with known ground truth (`tests/`):
 
 | Area | What is asserted |
 |---|---|
@@ -31,6 +31,14 @@ What has been tested, how, and what the numbers were. Anything not listed here i
 | Catalog | No price figures, HTTPS links, unique names, `prices_verified: false` |
 | Photo/audio compare | Identical input ≥ 99; photo vs audio refused |
 | Skill package | Built `.skill` unzipped and run with installs disabled → analysis from the bundled source |
+| Loudness: K-weighting | Coefficients designed for any sample rate reproduce the ITU-R BS.1770-5 48 kHz table to 1e-9 |
+| Loudness: BS.1770 reference | 0 dBFS 997 Hz sine, one channel → −3.01 LKFS (reads −3.0) |
+| Loudness: EBU Tech 3341 cases 1–6 | Integrated −23.0 / −33.0 / −23.0 / −23.0 / −23.0 LUFS, and 5.0-channel case 6 −23.0, all within the published ±0.1 LU; case 1 momentary and short-term max −23.0 |
+| True peak: Tech 3341 cases 15–19 | fs/4 0°, fs/4 45°, fs/6 60°, fs/8 67.5° at 0.5 FFS → −6.0, −6.2, −6.1, −6.1 dBTP; 1.41 FFS → +2.8 dBTP (tolerance +0.2/−0.4) |
+| Loudness Range: EBU Tech 3342 cases 1–4 | 10.0 / 5.0 / 20.0 / 15.0 LU (expected 10 / 5 / 20 / 15 ±1) |
+| Loudness: formats | 44.1 kHz stereo as 16-bit, 24-bit and 32-bit float WAV → −23.0 LUFS; silence and < 400 ms input → null, no crash; 5.1 LFE excluded, surround weighted +1.5 dB |
+| Loudness vs FFmpeg `ebur128` | 30 s non-stationary stereo programme, WAV and AAC 128 k: integrated −14.6 / −15.0 LUFS and LRA 9.5 LU equal FFmpeg's to 0.1 |
+| Loudness compare | Same programme 6 dB quieter → `gain_to_match_db` +6.0, loudness score < 100 |
 
 CI runs lint (ruff) and the test suite on Linux (3.10, 3.12), macOS and Windows. A daily run repeats the suite on the newest dependencies and checks every catalog link.
 
@@ -63,3 +71,19 @@ recording of fireworks.
 - `--engine scenedetect`: on the fireworks clip it still reports 7 shots after flash filtering (built-in: 1).
 
 To reproduce section 2, see the commands in [`CONTRIBUTING.md`](../CONTRIBUTING.md#real-footage-check).
+
+## 3. Loudness meter (manual, 2026-12-01)
+
+Test signals synthesized exactly as described in EBU Tech 3341 (2023) Table 1 and EBU Tech 3342 (2023)
+Table 1 (https://tech.ebu.ch/docs/tech/tech3341.pdf, https://tech.ebu.ch/docs/tech/tech3342.pdf). The
+authentic-programme cases (Tech 3341 #7–8, Tech 3342 #5–6) need the EBU download set and were not run.
+
+| Check | Expected | revideo | FFmpeg `ebur128` |
+|---|---|---|---|
+| 8 s 9:16 H.264 + AAC test clip, full `analyze` | — | −33.8 LUFS | −33.8 LUFS |
+| 30 s stereo programme (WAV) | — | I −14.6 LUFS · LRA 9.5 LU · TP −3.0 dBTP | I −14.6 · LRA 9.5 · TP −3.1 |
+| Same, AAC 128 k | — | I −15.0 LUFS | I −15.0 |
+| 120 s stereo noise, timing (4-core container) | — | 2.0 s | — |
+
+Not validated: Tech 3341 cases 9–14 (live short-term/momentary readouts) and 20–23 (signals synthesized at 4×fs).
+
