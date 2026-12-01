@@ -45,6 +45,7 @@ $RV analyze "<file-or-url>" -o runs/<name>     # video, photo (.jpg/.png/.webp�
   `replication_plan.md` for every input. Videos also get `dossier.md` (template),
   `contact_sheet.jpg`, `keyframes/`, and `audio.wav`.
 - Other commands: `index-ref`/`match-ref` (exact film frame), `compare` (replica score),
+  `loudness` (LUFS / LRA / true peak of any file, `--reference` for the gain to match),
   `plan` (rewrite the plan), `tools` (catalog), `report`, `doctor`.
 - Useful video flags: `--threshold 0.2` gives more cuts and `0.45` fewer. `--engine scenedetect`
   uses a different cut detector, and `--whisper small` transcribes when there are no subtitles.
@@ -106,6 +107,10 @@ optics, tools per tier and an AI prompt per shot. Then:
   fps, lens class, Lightroom values.
 - For the edit, list shots in order with durations (the EDL), and cut on the beat when
   `cuts_on_beat_ratio` is high.
+- For the sound mix, quote `audio.loudness` [M] (ITU-R BS.1770-5): integrated LUFS, LRA and true
+  peak are the numbers to hit. Give the gain from `$RV loudness <mix> --reference runs/<name>`.
+  Name a platform loudness target only if `loudness_targets.json` lists it with an official source;
+  Instagram and TikTok publish none, so for Reels/TikTok match the reference instead.
 Use `references/replication_template.md` for the structure. It has a section for each kind:
 video, photo and audio.
 
@@ -115,7 +120,8 @@ After a replica exists:
 $RV analyze replica.mp4 -o runs/<name>-replica
 $RV compare runs/<name> runs/<name>-replica
 ```
-Report the 0–100 score and which component to fix first. Iterate on the lowest one.
+Report the 0–100 score and which component to fix first. Iterate on the lowest one. The sound
+component includes loudness: `gain_to_match_db` is the correction for the replica's mix.
 
 ## Output to the user (their language)
 1. A 5–8 line teardown: what it is, the core trick, top references and tools, with tags.

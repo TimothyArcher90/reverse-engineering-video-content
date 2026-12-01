@@ -60,6 +60,11 @@ def write_measured_report(r: dict, path: str) -> None:
     L.append(f"- Camera: {fp['camera_moves']}")
     if fp.get("tempo_bpm_estimate"):
         L.append(f"- Music ≈ {fp['tempo_bpm_estimate']} BPM · cuts on beat {fp.get('cuts_on_beat_ratio')}")
+    lu = (r.get("audio") or {}).get("loudness") or {}
+    if lu.get("integrated_lufs") is not None:
+        L.append(
+            f"- Loudness {lu['integrated_lufs']} LUFS · LRA {lu.get('loudness_range_lu')} LU · true peak {lu.get('true_peak_dbtp')} dBTP (BS.1770-5)"
+        )
     g = fp.get("global_grade") or {}
     if g:
         L.append("\n## Color / grade")
@@ -230,6 +235,7 @@ def write_html_report(r: dict, path: str) -> None:
         (f"{fp['hook']['first_shot_sec']} s", "first shot (hook)"),
         (f"{fp['active_picture_aspect_ratio']}", f"active AR · {fp['active_picture_format_guess']}"),
         (fp.get("tempo_bpm_estimate") or "–", "tempo BPM (est.)"),
+        (fp.get("integrated_lufs") if fp.get("integrated_lufs") is not None else "–", "LUFS integrated"),
         (
             f"{round((fp.get('cuts_on_beat_ratio') or 0) * 100)} %" if fp.get("cuts_on_beat_ratio") is not None else "–",
             "cuts on beat",

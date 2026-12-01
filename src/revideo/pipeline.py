@@ -10,7 +10,7 @@ from collections import Counter
 import cv2
 import numpy as np
 
-from . import __version__, audio, color, composition, evidence, forensics, ingest, motion, optics
+from . import __version__, audio, color, composition, evidence, forensics, ingest, loudness, motion, optics
 from . import shots as shotmod
 from .video import probe, timecode
 
@@ -99,6 +99,8 @@ def analyze(
         wav = audio.extract_wav(video, os.path.join(out_dir, "audio.wav"))
         if wav:
             audio_rep = audio.analyze(wav, [s.start_sec for s in shot_list[1:]])
+            _log("L3 loudness (BS.1770 / EBU R 128: LUFS, LRA, true peak)", quiet)
+            audio_rep["loudness"] = loudness.analyze_source(video, out_dir)
             if not transcript and whisper:
                 transcript = ingest.transcribe_whisper(wav, whisper) or []
         else:
@@ -185,5 +187,6 @@ def fingerprint(info, shot_list, per_shot, all_frames, audio_rep) -> dict:
         "global_palette": color.palette(actives, k=8) if actives else [],
         "global_grade": color.grade_stats(actives) if actives else {},
         "tempo_bpm_estimate": (audio_rep or {}).get("tempo_bpm_estimate"),
+        "integrated_lufs": ((audio_rep or {}).get("loudness") or {}).get("integrated_lufs"),
         "cuts_on_beat_ratio": (audio_rep or {}).get("cuts_on_beat_ratio"),
     }

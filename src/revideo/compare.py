@@ -11,7 +11,20 @@ from .color import palette_distance
 
 WEIGHTS = {"rhythm": 0.30, "color": 0.30, "framing": 0.15, "camera": 0.15, "sound": 0.10}
 IMAGE_WEIGHTS = {"color": 0.50, "framing": 0.25, "optics": 0.25}
-AUDIO_WEIGHTS = {"tempo": 0.35, "key": 0.25, "spectrum": 0.25, "dynamics": 0.15}
+AUDIO_WEIGHTS = {"tempo": 0.30, "key": 0.20, "spectrum": 0.20, "dynamics": 0.15, "loudness": 0.15}
+
+
+def _loudness_score(a: dict | None, b: dict | None) -> dict:
+    """Integrated loudness and LRA agreement: 1 at equal values, 0 at 10 LU apart (a clearly audible mismatch)."""
+    a, b = a or {}, b or {}
+    ia, ib = a.get("integrated_lufs"), b.get("integrated_lufs")
+    if ia is None or ib is None:
+        return {"score": None, "lufs": [ia, ib]}
+    parts = [max(0.0, 1 - abs(ia - ib) / 10)]
+    ra, rb = a.get("loudness_range_lu"), b.get("loudness_range_lu")
+    if ra is not None and rb is not None:
+        parts.append(max(0.0, 1 - abs(ra - rb) / 10))
+    return {"score": float(np.mean(parts)), "lufs": [ia, ib], "lra": [ra, rb], "gain_to_match_db": round(ia - ib, 1)}
 
 
 def _load(p: str) -> dict:
@@ -107,6 +120,7 @@ def _audio_parts(A: dict, B: dict) -> dict:
         "key": {"score": key, "key": [ka.get("key"), kb.get("key")]},
         "spectrum": {"score": spectrum},
         "dynamics": {"score": crest},
+        "loudness": _loudness_score(a.get("loudness"), b.get("loudness")),
     }
 
 
@@ -128,7 +142,8 @@ def compare(original: str, replica: str) -> dict:
     if kind_a == "image":
         return _finish(_image_parts(A, B), IMAGE_WEIGHTS, "Measures look (color, framing, optics), not content identity.")
     if kind_a == "audio":
-        return _finish(_audio_parts(A, B), AUDIO_WEIGHTS, "Measures tempo, key, spectrum and dynamics, not the melody itself.")
+        note = "Measures tempo, key, spectrum, dynamics and loudness, not the melody itself."
+        return _finish(_audio_parts(A, B), AUDIO_WEIGHTS, note)
     fa, fb = A["fingerprint"], B["fingerprint"]
     parts: dict[str, dict] = {}
 
@@ -178,9 +193,11 @@ def compare(original: str, replica: str) -> dict:
         if fa.get("cuts_on_beat_ratio") is None or fb.get("cuts_on_beat_ratio") is None
         else 1 - abs(fa["cuts_on_beat_ratio"] - fb["cuts_on_beat_ratio"])
     )
+    lu = _loudness_score((A.get("audio") or {}).get("loudness"), (B.get("audio") or {}).get("loudness"))
     parts["sound"] = {
-        "score": _mean([_ratio_score(fa.get("tempo_bpm_estimate"), fb.get("tempo_bpm_estimate")), sync]),
+        "score": _mean([_ratio_score(fa.get("tempo_bpm_estimate"), fb.get("tempo_bpm_estimate")), sync, lu["score"]]),
         "bpm": [fa.get("tempo_bpm_estimate"), fb.get("tempo_bpm_estimate")],
+        "lufs": lu["lufs"],
     }
 
     return _finish(parts, WEIGHTS, "Measures structural DNA (rhythm, color, framing, camera, sound), not content identity.")

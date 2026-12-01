@@ -36,7 +36,7 @@ el plano 0 se verifica en el fotograma 92 (00:00:03:20). Imagen: © Blender Foun
  L2  cortes ─────── detector propio (color + estructura + rechazo de destellos), fundidos, keyframes
  L3  por plano ──── paleta · gradación · encuadre · caras · óptica (profundidad de campo, viñeta, grano)
                     · cámara (pan/tilt/zoom/roll, en mano vs estabilizada)
- L4  sonido ─────── loudness · BPM · beats · tonalidad · espectro · % de cortes sobre el beat
+ L4  sonido ─────── LUFS · LRA · true peak (BS.1770-5) · BPM · beats · tonalidad · espectro · cortes en beat
  L5  huella ─────── ASL, cortes/min, curva de ritmo, gancho 0–3 s, look global
      │                         ▲ todo lo anterior es MEDIDO → analysis.json, report.html/.md
  PLAN ───────────── replication_plan.md: EDL, rig por presupuesto, receta de color, óptica, prompts
@@ -89,6 +89,7 @@ revideo compare runs/mi-reel runs/mi-reel-replica      # fidelidad 0–100 por c
 revideo report runs/mi-reel                            # regenerar informes
 revideo plan runs/mi-reel                              # regenerar el plan de réplica
 revideo tools                                          # catálogo de herramientas por presupuesto
+revideo loudness mi-mezcla.wav --reference runs/mi-reel  # LUFS / LRA / true peak y ganancia para igualar
 ```
 
 | Comando | Qué hace |
@@ -96,7 +97,8 @@ revideo tools                                          # catálogo de herramient
 | `analyze` | Mide todo (video, foto o audio) y genera informes y plan. `--kind`, `--engine scenedetect`, `--threshold`, `--no-audio`, `--no-motion`, `--whisper small` |
 | `index-ref` | Huella perceptual de una película (solo hashes, no imágenes) |
 | `match-ref` | Fotograma exacto por plano; se fusiona en `analysis.json` e informes |
-| `compare` | Fidelidad 0–100 de una réplica. Video: ritmo 30 %, color 30 %, encuadre 15 %, cámara 15 %, sonido 10 % · foto: color, encuadre, óptica · audio: tempo, tonalidad, espectro, dinámica |
+| `compare` | Fidelidad 0–100 de una réplica. Video: ritmo 30 %, color 30 %, encuadre 15 %, cámara 15 %, sonido 10 % · foto: color, encuadre, óptica · audio: tempo, tonalidad, espectro, dinámica, sonoridad |
+| `loudness` | Sonoridad ITU-R BS.1770-5 / EBU R 128: LUFS integrado, momentáneo y a corto plazo máx., LRA, true peak; `--reference` da la ganancia para igualar; `--json` |
 | `plan` | Plan de réplica por presupuesto y condiciones |
 | `tools` | Catálogo de herramientas (modelo de precio y enlace oficial; precios **no** verificados) |
 | `report` | Regenera `report.md` y `report.html` |
@@ -104,7 +106,7 @@ revideo tools                                          # catálogo de herramient
 
 ## Validación
 
-34 tests con verdad conocida en CI (Linux, macOS, Windows) + pruebas con metraje real
+60 tests con verdad conocida en CI (Linux, macOS, Windows) + pruebas con metraje real
 ([detalle](docs/VALIDATION.md)):
 
 | Prueba real | Resultado |
@@ -115,6 +117,7 @@ revideo tools                                          # catálogo de herramient
 | Foto con EXIF + XMP de Lightroom (sintética) | Cámara, ajustes de Lightroom 1:1, foco en el centro, viñeta |
 | PNG con parámetros de Stable Diffusion (sintético) | Prompt, seed y sampler recuperados |
 | Acorde de La menor a 120 BPM (sintético) | 120,0 BPM · La menor |
+| Señales EBU Tech 3341/3342 (sintéticas, según las tablas) | LUFS ±0,1, LRA ±1 LU y true peak dentro de tolerancia; igual que FFmpeg `ebur128` |
 
 ## Límites
 

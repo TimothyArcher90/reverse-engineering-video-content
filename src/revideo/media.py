@@ -9,7 +9,7 @@ import time
 
 import cv2
 
-from . import __version__, audio, color, composition, forensics, ingest, optics
+from . import __version__, audio, color, composition, forensics, ingest, loudness, optics
 
 
 def _write(result: dict, out_dir: str) -> dict:
@@ -111,6 +111,7 @@ def analyze_audio(source: str, out_dir: str, whisper: str | None = None, quiet: 
         else:
             raise SystemExit("audio decoding needs ffmpeg: install it or run `revideo.py setup`")
     rep = audio.analyze(wav, [])
+    rep["loudness"] = loudness.analyze_source(path, out_dir)
     transcript = ingest.transcribe_whisper(wav, whisper) or [] if whisper else []
     result = {
         "schema_version": SCHEMA_VERSION,
