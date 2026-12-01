@@ -60,6 +60,11 @@ def main(argv=None) -> int:
     pl = sub.add_parser("plan", help="(re)write replication_plan.md: per-shot specs, grade recipe, gear and tools per budget")
     pl.add_argument("analysis_dir")
 
+    lo = sub.add_parser("loudness", help="measure loudness to ITU-R BS.1770-5 / EBU R 128: LUFS, LRA, true peak")
+    lo.add_argument("source", help="audio or video file (WAV is read directly; anything else needs ffmpeg)")
+    lo.add_argument("--reference", help="analysis dir/analysis.json or media file to match: prints the gain to apply")
+    lo.add_argument("--json", action="store_true")
+
     sub.add_parser("tools", help="list the tool catalog used by replication plans")
     sub.add_parser("doctor", help="check dependencies")
 
@@ -103,6 +108,35 @@ def main(argv=None) -> int:
         from .advise import write_plan
 
         print(f"replication plan → {write_plan(args.analysis_dir)}")
+        return 0
+
+    if args.cmd == "loudness":
+        import tempfile
+
+        from .loudness import analyze_source, assess
+
+        def _measure(src: str) -> dict | None:
+            if os.path.isdir(src) or src.endswith(".json"):
+                path = os.path.join(src, "analysis.json") if os.path.isdir(src) else src
+                with open(path, encoding="utf-8") as f:
+                    return (json.load(f).get("audio") or {}).get("loudness")
+            with tempfile.TemporaryDirectory() as tmp:
+                return analyze_source(src, tmp)
+
+        m = _measure(args.source)
+        if not m:
+            print("no audio measured: no audio stream, or decoding needs ffmpeg (`revideo.py setup`)", file=sys.stderr)
+            return 1
+        ref = _measure(args.reference) if args.reference else None
+        if args.json:
+            print(json.dumps({"loudness": m, "reference": ref, "guidance": assess(m, ref)}, indent=2))
+            return 0
+        print(
+            f"integrated {m['integrated_lufs']} LUFS · LRA {m['loudness_range_lu']} LU · true peak {m['true_peak_dbtp']} dBTP · "
+            f"max momentary {m['momentary_max_lufs']} · max short-term {m['short_term_max_lufs']} LUFS · {m['channels']} ch"
+        )
+        for line in assess(m, ref):
+            print(line)
         return 0
 
     if args.cmd == "tools":
