@@ -36,6 +36,20 @@ RIG = {  # measured camera move → how to get it at each tier
 }
 
 
+def _loudness_lines(m: dict | None) -> list[str]:
+    """Target-spec lines for the measured loudness (BS.1770 / EBU R 128) and the published targets it meets."""
+    from .loudness import assess
+
+    if not m or m.get("integrated_lufs") is None:
+        return []
+    return [
+        f"- Loudness [M]: **{m['integrated_lufs']} LUFS** integrated · LRA {m.get('loudness_range_lu')} LU · "
+        f"true peak {m.get('true_peak_dbtp')} dBTP · max short-term {m.get('short_term_max_lufs')} LUFS "
+        f"({m['channels']} ch, ITU-R BS.1770-5). Mix your replica to the same integrated loudness and true-peak ceiling.",
+        *["  " + x for x in assess(m)],
+    ]
+
+
 def load_catalog() -> dict:
     with resources.files("revideo").joinpath("data/tools.json").open(encoding="utf-8") as f:
         return json.load(f)
@@ -181,6 +195,7 @@ def plan(r: dict) -> str:
         a = r.get("audio") or {}
         if (a.get("key_estimate") or {}).get("key"):
             L.append(f"- Music key ≈ {a['key_estimate']['key']} · {((a.get('spectral') or {}).get('brightness_guess')) or ''}")
+        L += _loudness_lines(a.get("loudness"))
         L += [
             "",
             "## 2. Shot list (edit decision list) [M]",
@@ -266,10 +281,11 @@ def plan(r: dict) -> str:
             "## 1. Target spec [M]",
             f"- {a['duration_sec']} s · ≈ {a['tempo_bpm_estimate']} BPM · key ≈ {k.get('key')} · {sp.get('brightness_guess')}",
             f"- Energy by band: {sp.get('energy_share_pct')} · crest {sp.get('crest_factor_db')} dB (lower = more compressed/louder master)",
+            *_loudness_lines(a.get("loudness")),
             "",
             "## 2. How to get a similar sound",
             f"- Search music libraries / generators with: `{a['tempo_bpm_estimate']} BPM, {k.get('key')}, {sp.get('brightness_guess')}`",
-            "- Match the level: compare crest factor and mean level against your mix; loudness targets differ per platform (check current platform specs).",
+            "- Match the level: measure your mix with `revideo loudness <file>` and apply the gain printed against this reference.",
             "",
             "## 3. Paths by condition",
             *_paths(catalog, ai=True, shoot=False, audio=True),
