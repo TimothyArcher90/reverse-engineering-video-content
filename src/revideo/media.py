@@ -9,7 +9,7 @@ import time
 
 import cv2
 
-from . import __version__, audio, color, composition, forensics, ingest, optics
+from . import __version__, attention, audio, color, composition, forensics, ingest, optics
 
 
 def _write(result: dict, out_dir: str) -> dict:
@@ -90,6 +90,7 @@ def analyze_image(source: str, out_dir: str, quiet: bool = False) -> dict:
         "active_area": composition.active_area(img),
         "optics": (o := optics.analyze(active)),
         "subject": _subject(active, o),
+        "attention": attention.shot_attention({"mid": img}, attention.is_vertical(w, h)),
         "artifacts": {"preview": "preview.jpg"},
     }
     result["tool"]["elapsed_sec"] = round(time.time() - t0, 2)

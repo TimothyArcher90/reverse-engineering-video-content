@@ -35,6 +35,35 @@ def _swatches(pal: list[dict], n: int = 6) -> str:
     return " ".join(f"`{c['hex']}` {c['share'] * 100:.0f}%" for c in pal[:n])
 
 
+def _focus_label(s: dict) -> str:
+    """Focus centre of a shot, with ⚠ when it sits under a 9:16 interface band."""
+    att = s.get("attention") or {}
+    c = (att.get("focus") or {}).get("center_norm")
+    if not c:
+        return "–"
+    covered = any(z.get("focus_in_covered_band") for z in (att.get("safe_zones") or {}).values())
+    return f"{c[0]}, {c[1]}" + (" ⚠" if covered else "")
+
+
+def _attention_md(fp: dict) -> list[str]:
+    att = fp.get("attention") or {}
+    out = []
+    et = att.get("eye_trace")
+    if et:
+        out.append(
+            f"- Eye trace: median focus jump {et['median_distance']} of the diagonal · "
+            f"*matched* {round(et['matched_ratio'] * 100)} % · *jumps* at {[j['at_tc'] for j in et['jumps']] or 'none'}"
+        )
+    sz = att.get("safe_zones") or {}
+    for z in (sz.get("zones") or {}).values():
+        hits = z["shots_in_covered_band"]
+        out.append(
+            f"- 9:16 safe zone ({z['label']}): "
+            + (f"⚠ focus covered in shots {hits}" if hits else "no shot has its focus covered")
+        )
+    return out
+
+
 def write_measured_report(r: dict, path: str) -> None:
     fp, v = r["fingerprint"], r["source"]["video"]
     L = []
@@ -58,6 +87,7 @@ def write_measured_report(r: dict, path: str) -> None:
     L.append(f"- Pacing (cuts per {fp['pacing_window_sec']:g} s window): `{fp['pacing_curve']}`")
     L.append(f"- Transitions: {fp['transitions'] or 'hard cuts only'}")
     L.append(f"- Camera: {fp['camera_moves']}")
+    L += _attention_md(fp)
     if fp.get("tempo_bpm_estimate"):
         L.append(f"- Music ≈ {fp['tempo_bpm_estimate']} BPM · cuts on beat {fp.get('cuts_on_beat_ratio')}")
     g = fp.get("global_grade") or {}
@@ -72,14 +102,14 @@ def write_measured_report(r: dict, path: str) -> None:
         )
         L.append(f"- Look: *{', '.join(g['look_labels'])}*")
     L.append("\n## Shot table\n")
-    L.append("| # | In | Dur | Transition | Camera | Size (face) | Framing | Palette | Reference |")
-    L.append("|---|---|---|---|---|---|---|---|---|")
+    L.append("| # | In | Dur | Transition | Camera | Size (face) | Framing | Focus (x, y) | Palette | Reference |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|")
     for s in r["shots"]:
         fr = s.get("framing") or {}
         size = (fr.get("faces") or {}).get("shot_size_estimate", "–")
         L.append(
             f"| {s['index']} | {s['start_tc']} | {s['duration_sec']}s | {s['transition_in']} | "
-            f"{(s.get('camera') or {}).get('type', '–')} | {size} | {fr.get('framing_guess', '–')} | "
+            f"{(s.get('camera') or {}).get('type', '–')} | {size} | {fr.get('framing_guess', '–')} | {_focus_label(s)} | "
             f"{_swatches(s.get('palette', []), 3)} | {_ref_label(s.get('reference_match'))} |"
         )
     if r.get("transcript"):
@@ -174,7 +204,8 @@ border-radius:5px;display:inline-block;border:1px solid var(--line)}.tags span{d
 background:var(--panel);border-radius:99px;padding:2px 10px;margin:0 6px 6px 0;font-size:13px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;
 padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ink2);font-weight:600}
-td img{width:132px;border-radius:6px;display:block}.mini i{width:14px;height:14px;border-radius:3px;
+td img{width:132px;border-radius:6px;display:block}.fr{position:relative;display:inline-block}
+.focus{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000}.mini i{width:14px;height:14px;border-radius:3px;
 display:inline-block;margin-right:2px}.v{color:var(--ok);font-weight:600}.muted{color:var(--ink3)}
 .legend{font-size:13px;color:var(--ink2)}.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px}
 .kv dt{color:var(--ink2)}.kv dd{margin:0}
@@ -216,6 +247,14 @@ def _pacing_svg(curve: list[int], window: float = 5) -> str:
     return "".join(out)
 
 
+def _attention_html(fp: dict) -> str:
+    lines = _attention_md(fp)
+    if not lines:
+        return ""
+    items = "".join(f"<li>{_e(x[2:])}</li>" for x in lines)
+    return f'<h2>Attention — where the eye goes (frequency-tuned saliency)</h2><ul class="legend">{items}</ul>'
+
+
 def write_html_report(r: dict, path: str) -> None:
     from .media_report import forensics_html
 
@@ -235,6 +274,9 @@ def write_html_report(r: dict, path: str) -> None:
             "cuts on beat",
         ),
     ]
+    et = (fp.get("attention") or {}).get("eye_trace")
+    if et:
+        tiles.append((f"{round(et['matched_ratio'] * 100)} %", "eye trace matched across cuts"))
     strip = "".join(
         f'<div style="flex:{max(s["duration_sec"], 0.001) / dur:.5f};background:{(s.get("palette") or [{"hex": "#888"}])[0]["hex"]}"'
         f' title="#{s["index"]} · {s["start_tc"]} · {s["duration_sec"]}s"></div>'
@@ -245,6 +287,11 @@ def write_html_report(r: dict, path: str) -> None:
         fr = s.get("framing") or {}
         thumb = s.get("keyframes", {}).get("mid")
         img = f'<img loading="lazy" src="{_e(thumb)}" alt="shot {s["index"]}">' if thumb else ""
+        c = ((s.get("attention") or {}).get("focus") or {}).get("center_norm")
+        if img and c:
+            dot = f'<b class="focus" style="left:{c[0] * 100:.1f}%;top:{c[1] * 100:.1f}%" title="focus {c[0]}, {c[1]}"></b>'
+            img = f'<span class="fr">{img}{dot}</span>'
+
         chips = "".join(f'<i title="{c["hex"]}" style="background:{c["hex"]}"></i>' for c in s.get("palette", [])[:5])
         ref = s.get("reference_match")
         ref_html = f'<span class="v">{_e(_ref_label(ref))}</span>' if ref else '<span class="muted">–</span>'
@@ -257,6 +304,7 @@ def write_html_report(r: dict, path: str) -> None:
             _e((s.get("camera") or {}).get("type", "–")),
             _e(size),
             _e(fr.get("framing_guess", "–")),
+            _e(_focus_label(s)),
             f'<span class="mini">{chips}</span>',
             ref_html,
         ]
@@ -296,8 +344,9 @@ Verified film references [V] come from <code>revideo match-ref</code>. Interpret
 <h2>Color &amp; grade</h2><div class="sw">{sw}</div>
 <p class="tags">{"".join(f"<span><i>{_e(t)}</i></span>" for t in g.get("look_labels", []))}</p>
 <dl class="kv">{kv}</dl>
+{_attention_html(fp)}
 <h2>Shots</h2><div class="scroll"><table><thead><tr><th>#</th><th>Frame</th><th>In</th><th>Transition</th>
-<th>Camera</th><th>Size</th><th>Framing</th><th>Palette</th><th>Reference</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
+<th>Camera</th><th>Size</th><th>Framing</th><th>Focus</th><th>Palette</th><th>Reference</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
 {f'<h2>Transcript</h2><div class="scroll"><table>{tx}</table></div>' if tx else ""}
 {forensics_html(r.get("forensics"))}
 <p class="legend" style="margin-top:32px">revideo {r["tool"]["version"]} · detector {r["tool"]["detector"]["engine"]}</p>

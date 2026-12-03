@@ -60,6 +60,24 @@ def _color(pa: list, pb: list, ga: dict, gb: dict) -> dict:
     }
 
 
+def _focus_match(sa: list[dict], sb: list[dict]) -> float | None:
+    """1 when the replica puts the salient subject where the original does over the whole edit, 0 when
+    it is half a frame away on average. Focus positions are resampled on normalised time."""
+
+    def track(shots):
+        pts = [((s.get("attention") or {}).get("focus") or {}).get("center_norm") for s in shots]
+        return [p for p in pts if p]
+
+    ta, tb = track(sa), track(sb)
+    if not ta or not tb:
+        return None
+    n = max(len(ta), len(tb), 2)
+    xa, ya = _resample([p[0] for p in ta], n), _resample([p[1] for p in ta], n)
+    xb, yb = _resample([p[0] for p in tb], n), _resample([p[1] for p in tb], n)
+    d = float(np.mean(np.hypot(xa - xb, ya - yb)))
+    return max(0.0, 1 - d / 0.5)
+
+
 def _image_parts(A: dict, B: dict) -> dict:
     fa, fb, oa, ob = A["framing"], B["framing"], A["optics"], B["optics"]
     center = 1 - min(1.0, float(np.hypot(*np.subtract(fa["visual_center_norm"], fb["visual_center_norm"]))) / 0.5)
@@ -156,10 +174,12 @@ def compare(original: str, replica: str) -> dict:
     keys = set(sa) | set(sb)
     ta, tb = sum(sa.values()) or 1, sum(sb.values()) or 1
     overlap = sum(min(sa.get(k, 0) / ta, sb.get(k, 0) / tb) for k in keys) if keys else None
+    focus = _focus_match(A["shots"], B["shots"])
     parts["framing"] = {
-        "score": _mean([ar, overlap]),
+        "score": _mean([ar, overlap, focus]),
         "aspect": [fa["active_picture_aspect_ratio"], fb["active_picture_aspect_ratio"]],
         "shot_size_overlap": overlap,
+        "focus_match": None if focus is None else round(focus, 3),
     }
 
     # camera: distribution overlap of movement types

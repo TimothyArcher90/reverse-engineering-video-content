@@ -3,6 +3,30 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Visual attention** (`attention.py`, numpy + OpenCV only): frequency-tuned saliency (Achanta et al.,
+  CVPR 2009) on every shot's keyframes and on photos. The spectral residual (Hou & Zhang, CVPR 2007)
+  was tried first and dropped: on the real *Big Buck Bunny* clip it marked edges and a corner, not the
+  subject. `shots[].attention.focus` gives
+  the salient region (centre, box, strength) in full-frame coordinates, with black bars excluded.
+- **Eye trace across cuts** (`fingerprint.attention.eye_trace`): how far the focus travels at each cut,
+  as a fraction of the diagonal, labelled *matched* / *shift* / *jump*. Serves cinema editing as much as
+  short-form.
+- **Reels safe zone from the official source**: for 9:16 deliveries, shots whose focus sits in the
+  bottom 35 % that Meta's Reels ads guidance says to keep clear
+  (https://developers.facebook.com/docs/marketing-api/creative/reels-ads, checked 2026-12-03). TikTok
+  publishes its safe zones only as template files, so no TikTok figure is used; the plan says to check
+  the current template.
+- Replication plan §2b "Attention: where to put the subject"; *Focus* column and an attention section in
+  `report.md` / `report.html` (focus dot over each thumbnail, eye-trace tile).
+- `compare` adds `focus_match` to the framing score: does the replica put the subject where the original did.
+- 14 tests with known answers (`tests/test_attention.py`).
+
+### Changed
+- `analysis.json` schema 3 (new `attention` blocks). Re-run `analyze` for runs made with 0.3.
+
 ## [0.3.0] — 2026-09-25
 
 The master-copycat release: photos and sound as well as video, everything the file says about how it
