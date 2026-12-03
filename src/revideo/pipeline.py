@@ -10,11 +10,11 @@ from collections import Counter
 import cv2
 import numpy as np
 
-from . import __version__, audio, color, composition, evidence, forensics, ingest, motion, optics
+from . import __version__, attention, audio, color, composition, evidence, forensics, ingest, motion, optics
 from . import shots as shotmod
 from .video import probe, timecode
 
-SCHEMA_VERSION = 2  # bump when analysis.json changes shape (2: kind, forensics, optics, photo/audio inputs)
+SCHEMA_VERSION = 3  # bump when analysis.json changes shape (2: kind, forensics, optics, photo/audio; 3: attention)
 
 
 def _rel(path: str, start: str) -> str:
@@ -55,6 +55,7 @@ def analyze(
 
     _log(f"L2 per-shot color / framing / motion ({len(shot_list)} shots)", quiet)
     per_shot, all_frames = [], []
+    vertical = attention.is_vertical(info.width, info.height)
     for s in shot_list:
         imgs = [cv2.imread(p) for p in keyframes[s.index].values()]
         imgs = [i for i in imgs if i is not None]
@@ -70,6 +71,8 @@ def analyze(
             rec["framing"] = composition.analyze_frame(mid)
             rec["active_area"] = composition.active_area(mid)
             rec["optics"] = optics.analyze(composition.crop_active(mid))
+            labelled = {k: cv2.imread(p) for k, p in keyframes[s.index].items()}
+            rec["attention"] = attention.shot_attention(labelled, vertical)
         if not no_motion:
             rec["camera"] = motion.analyze_shot(video, s.start_frame, s.end_frame, info.fps)
         rec["interpretation"] = {
@@ -109,6 +112,10 @@ def analyze(
 
     _log("L5 global fingerprint", quiet)
     fp = fingerprint(info, shot_list, per_shot, all_frames, audio_rep)
+    fp["attention"] = {
+        "eye_trace": attention.eye_trace(per_shot, info.width, info.height),
+        "safe_zones": attention.safe_zone_summary(per_shot, vertical),
+    }
 
     result = {
         "schema_version": SCHEMA_VERSION,
@@ -126,7 +133,9 @@ def analyze(
         "audio": audio_rep,
         "artifacts": {"keyframes_dir": "keyframes", "contact_sheet": os.path.basename(sheet) if sheet else None},
         "evidence_legend": {
-            evidence.MEASURED: "fingerprint, forensics, shots[*].palette/grade/framing/active_area/optics/camera, audio",
+            evidence.MEASURED: (
+                "fingerprint, forensics, shots[*].palette/grade/framing/active_area/optics/camera/attention, audio"
+            ),
             evidence.VERIFIED: "shots[*].reference_match (from match-ref)",
             f"{evidence.OBSERVED}/{evidence.INFERRED}": "written by the agent in dossier.md and shots[*].interpretation",
         },

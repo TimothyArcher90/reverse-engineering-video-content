@@ -11,7 +11,7 @@ Funciona como herramienta de línea de comandos y como **skill de Claude** que a
 
 | Le das | Obtienes |
 |---|---|
-| Video (reel, TikTok, anuncio, videoclip, escena) | Cortes, ritmo, planos, cámara, color, óptica, música (BPM, tonalidad), referencias con fotograma exacto |
+| Video (reel, TikTok, anuncio, videoclip, escena) | Cortes, ritmo, planos, cámara, color, óptica, música (BPM, tonalidad), dónde va la mirada (saliencia, eye trace, zona segura 9:16), referencias con fotograma exacto |
 | Foto (JPG, PNG, WebP) | Paleta, gradación, profundidad de campo, viñeta, grano, encuadre, cámara y lente (EXIF) |
 | Audio (MP3, WAV, M4A…) | BPM, tonalidad, balance espectral, dinámica, transcripción |
 | Cualquiera | **Todo lo que el archivo dice de sí mismo**: ajustes de Lightroom, prompt y seed de IA, app de edición, móvil, HDR, declaración de IA, C2PA |
@@ -38,6 +38,7 @@ el plano 0 se verifica en el fotograma 92 (00:00:03:20). Imagen: © Blender Foun
                     · cámara (pan/tilt/zoom/roll, en mano vs estabilizada)
  L4  sonido ─────── loudness · BPM · beats · tonalidad · espectro · % de cortes sobre el beat
  L5  huella ─────── ASL, cortes/min, curva de ritmo, gancho 0–3 s, look global
+                    · atención: saliencia por plano, eye trace en cada corte, foco bajo la UI de Reels (9:16)
      │                         ▲ todo lo anterior es MEDIDO → analysis.json, report.html/.md
  PLAN ───────────── replication_plan.md: EDL, rig por presupuesto, receta de color, óptica, prompts
  L6  agente ─────── skill/SKILL.md: observa, reúne evidencia, propone referencias, adapta el plan

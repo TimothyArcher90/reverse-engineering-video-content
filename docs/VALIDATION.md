@@ -4,7 +4,7 @@ What has been tested, how, and what the numbers were. Anything not listed here i
 
 ## 1. Automated tests (CI, every push)
 
-34 tests on synthetic videos, photos and audio with known ground truth (`tests/`):
+49 tests on synthetic videos, photos and audio with known ground truth (`tests/`):
 
 | Area | What is asserted |
 |---|---|
@@ -19,6 +19,10 @@ What has been tested, how, and what the numbers were. Anything not listed here i
 | Subtitles | VTT parsing, tag stripping, rolling auto-caption de-duplication |
 | Film-frame match | Center 9:16 crop → exact frame ±1; **left-aligned 4:5 crop + mirrored + re-graded** → exact frame ±1; unrelated shot → no match and **no timecode emitted** |
 | Fidelity | Identity = 100; different videos < 80 |
+| Attention (saliency) | Disc drawn at 3 known places → focus within 0.05 of it and inside the box; odd red disc on stripes → saliency within 0.1 while the gradient visual centre is > 0.2 away; flat frame → none; letterboxed 2.39 picture → bars ignored, focus at full-frame (0.75, 0.5) ± 0.04 |
+| Eye trace | Hand-computed distances: 0.035 → *matched*, 0.8 → *jump*; 3-shot 9:16 reel → cuts *matched*, *jump* end to end |
+| Reels safe zone | Subject at 89 % of the height in a 9:16 reel and a 9:16 photo → flagged against Meta's official bottom 35 %; 16:9 and 4:5 → not checked; plan §2b and both reports carry the flag |
+| Focus match (compare) | Same focus track → 1.0; mirrored subjects → 0.0; missing data → not scored |
 | CLI | `analyze`, `compare`, `report` end to end; HTML report references keyframes and contains the chart |
 | Photo forensics | JPEG with EXIF + Lightroom XMP → camera model and every Camera Raw slider recovered 1:1; plan copies them verbatim |
 | AI forensics | PNG with Automatic1111 parameters → prompt, seed and sampler recovered; tool = Stable Diffusion |
@@ -48,7 +52,27 @@ recording of fireworks.
 | Derived "reel": BBB 2.5–4.0 s → 9:16 crop, **mirrored**, contrast/saturation/gamma/color-balance change, 720×1280, 30 fps, H.264 CRF 26, + one unrelated shot | reel frame 40 = BBB 3.833 s = frame 92 @ 24 fps; shot starts at 2.5 s | **frame 92, 00:00:03:20**, r = 0.981, pHash distance 2, crop `9:16@center`, mirrored = true; shot-start estimate **2.500 s** ✅ · unrelated shot: no match ✅ |
 | Timings (4-core container) | — | index 5 s film 0.3 s · analyze 3 s reel 1.4 s · match 0.5 s · analyze 39 s clip 2.4 s |
 
+### Attention on real footage (manual, 2026-12-03)
+
+Same *Big Buck Bunny* excerpt, focus at the three keyframes of its single shot:
+
+| Keyframe | Subject (by eye) | Focus | Result |
+|---|---|---|---|
+| in (10 %) | bunny, centre | (0.484, 0.457) | ✅ on the bunny |
+| mid (50 %) | bunny, centre | (0.490, 0.484), box x 0.39–0.59, y 0.27–0.70 | ✅ box matches the body |
+| out (90 %) | bunny, right of centre | (0.071, 0.922) | ❌ saturated green grass bottom-left wins |
+
+Spectral residual (Hou & Zhang 2007), tried first on the mid keyframe, put the focus at (0.758, 0.824)
+on edges and the bottom-right corner, so it was replaced by the frequency-tuned map. A centre prior
+was also tried for the *out* frame and did not land on the bunny either, so none was added. The
+miss is the known limit of colour-contrast saliency: the agent must confirm the focus on the keyframe.
+
 ## 3. Not yet validated
+
+- Saliency against human eye-tracking data (e.g. the DHF1K or MIT saliency benchmarks): the
+  frequency-tuned map is a classical bottom-up model; it is tested only on synthetic frames with a known answer.
+- Eye-trace thresholds (0.15 / 0.35 of the diagonal) are heuristics, not taken from a study.
+- The Meta 35 % figure is quoted from the official page on 2026-12-03; platforms change their UI.
 
 - Feature-length reference films (indexing time and precision with thousands of similar frames).
 - Crops at arbitrary positions/zoom outside the left/center/right windows, speed ramps, heavy text overlays.

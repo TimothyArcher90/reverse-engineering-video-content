@@ -79,6 +79,15 @@ grain) before estimating a lens. A shallow `depth_of_field_guess` does not prove
 photos, describe the subject from `subject` (box and palette), not from the background-dominated
 global palette.
 
+Check where the eye goes before you describe composition: `shots[].attention.focus` is the salient
+region (frequency-tuned saliency [M]; a bottom-up model, so confirm on the keyframe that it is the
+subject [O]; faces and text attract more than it predicts). `fingerprint.attention.eye_trace` gives
+the focus jump at every cut: mostly *matched* means the editor keeps the subject where the eye already
+is; *jump* cuts are deliberate jolts or sloppy framing; say which [I]. For 9:16 deliveries,
+`attention.safe_zones` flags shots whose focus sits in the bottom 35 % that Meta's official Reels
+guidance says to keep clear; TikTok publishes only template files, so check those against the
+current template rather than quoting a number.
+
 ### 4. References
 Follow `references/cinematic_reference_protocol.md`. Propose films, directors and DPs per shot or
 sequence with the visual reason [I]. Verify with the film file when the user has it:
@@ -106,6 +115,8 @@ optics, tools per tier and an AI prompt per shot. Then:
   fps, lens class, Lightroom values.
 - For the edit, list shots in order with durations (the EDL), and cut on the beat when
   `cuts_on_beat_ratio` is high.
+- Tell the user where to put the subject in each shot (plan §2b): the measured focus positions, the
+  cuts that jump, and, for Reels/TikTok, which shots to reframe out of the interface band.
 Use `references/replication_template.md` for the structure. It has a section for each kind:
 video, photo and audio.
 

@@ -1,4 +1,4 @@
-# `analysis.json` schema (schema_version 2)
+# `analysis.json` schema (schema_version 3)
 
 All values are **measured** unless marked otherwise. Times are seconds; timecodes are
 `HH:MM:SS:FF` (non-drop-frame) at the analyzed video's fps. Paths are relative to the run folder.
@@ -27,6 +27,14 @@ fingerprint
   global_palette          [{hex, share, lab[L,a,b]}]   k-means in CIE Lab, sorted by share
   global_grade            see "grade" below
   tempo_bpm_estimate, cuts_on_beat_ratio
+  attention
+    eye_trace             null | {cuts_measured, median_distance, matched_ratio, thresholds {matched_below, jump_from},
+                                  cuts [{cut_to_shot, at_tc, distance, class}], jumps [same, class "jump"]}
+                          distance = focus at the "out" keyframe → focus at the next shot's "in" keyframe,
+                          as a fraction of the frame diagonal; class matched < 0.15 ≤ shift < 0.35 ≤ jump (inferred)
+    safe_zones            {applies: false, reason} | {applies: true, tiktok (note),
+                           zones {meta_reels_bottom: {label, bottom, source, checked, verified, shots_in_covered_band []}}}
+                          only 9:16 deliveries (width/height ≤ 0.6)
 shots[]
   index, start_frame, end_frame (exclusive), start_sec, end_sec, duration_sec, start_tc, end_tc
   transition_in           how this shot is entered
@@ -44,6 +52,12 @@ shots[]
     faces                 null | {count, largest_box_norm, largest_center_norm, headroom_norm, shot_size_estimate}
   active_area             {box [x0,y0,x1,y1], aspect_ratio, letterboxed}
   optics                  see "optics" below (measured on the mid keyframe)
+  attention               null (flat frames) | {focus, keyframes {in, mid, out: [x, y]}, safe_zones? {zone: {
+                           focus_in_covered_band, keyframes_in_covered_band []}}}
+    focus                 {center_norm [x, y], box_norm [x0, y0, x1, y1], area_ratio, strength}
+                          frequency-tuned saliency (Achanta et al. 2009) on the mid keyframe, black bars excluded,
+                          coordinates in the full frame (0–1, top-left origin); region = connected blob of pixels ≥ 50 % of the peak holding the most saliency;
+                          strength = peak / mean (1 = nothing stands out)
   camera                  {type, pan_pct_w_per_s, tilt_pct_w_per_s, zoom_pct_per_s, roll_deg_per_s,
                            jitter, subject_motion_px, track_inlier_ratio, note}
   interpretation          {shot_size, angle, lens_mm_estimate, lighting, subject_action, on_screen_text,
@@ -116,7 +130,7 @@ forensics                  everything read from the file itself (measured; can b
 ```text
 source {input, platform, file} · image {width, height, aspect_ratio, format_guess}
 forensics · camera_and_lens {Make, Model, LensModel, FocalLength…, field_of_view_class}
-palette · grade · framing · active_area · optics · artifacts {preview}
+palette · grade · framing · active_area · optics · attention · artifacts {preview}
 subject                    null | {box_norm, box_px, palette, grade}   the in-focus region (photos)
 ```
 
