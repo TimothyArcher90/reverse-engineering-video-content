@@ -83,6 +83,9 @@ def _grade_steps(g: dict, crs: dict | None) -> list[str]:
         f"Split-tone: shadows toward {g['shadows_hue']} {g['shadows_tint_ab']}, highlights toward {g['highlights_hue']} {g['highlights_tint_ab']}.",
         f"Saturation: mean {g['saturation_mean']} (0–1) → {'pull saturation down' if g['saturation_mean'] < 0.18 else 'boost vibrance' if g['saturation_mean'] > 0.45 else 'leave near natural'}.",
         f"Look labels [I]: {', '.join(g['look_labels'])}.",
+        "Bake it into a LUT [M]: `revideo lut <original> <your footage> -o look.cube` fits this grade onto your own "
+        "camera's Rec.709 footage (tone curve + split-tone + saturation) → load the .cube in Resolve, Premiere "
+        "(Lumetri → Creative → Look), Final Cut or ffmpeg (`lut3d`).",
     ]
     return steps
 

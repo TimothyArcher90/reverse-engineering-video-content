@@ -3,6 +3,19 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **`revideo lut REFERENCE SOURCE -o look.cube`**: copies the reference's grade onto your own footage
+  and writes a 3D LUT in the Adobe Cube 1.0 format (red index fastest, `LUT_3D_SIZE` 2–256,
+  `DOMAIN_MIN/MAX`). It loads in Resolve, Premiere/Lumetri, Final Cut and ffmpeg `lut3d`. The fit
+  maps L* by quantiles (black point, contrast, roll-off) and a*/b* per tonal band in five soft
+  bands (white balance, split-tone, saturation). Letterbox bars are excluded. `--strength` blends
+  with the identity and `--size` picks 17/33/65. Writes `*_lut.json` (reference / before / after
+  grade numbers and the fitted model) and `*_preview.jpg` (yours · yours + LUT · reference).
+- Replication plans end the grade recipe with the `revideo lut` command.
+- `lut.read_cube` / `apply_table`: read any 3D `.cube` and apply it with trilinear interpolation.
+
 ## [0.3.0] — 2026-09-25
 
 The master-copycat release: photos and sound as well as video, everything the file says about how it

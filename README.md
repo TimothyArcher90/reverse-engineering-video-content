@@ -42,6 +42,7 @@ el plano 0 se verifica en el fotograma 92 (00:00:03:20). Imagen: © Blender Foun
  PLAN ───────────── replication_plan.md: EDL, rig por presupuesto, receta de color, óptica, prompts
  L6  agente ─────── skill/SKILL.md: observa, reúne evidencia, propone referencias, adapta el plan
  REF match-ref ──── fotograma exacto en la película → [V]
+ LUT lut ────────── gradación del original → tu material → .cube (Resolve/Premiere/FCP/ffmpeg)
  QA  compare ────── réplica vs original → 0–100 (video, foto o audio)
  DAILY ──────────── CI diario: dependencias nuevas + tests + enlaces del catálogo + .skill fresco
 ```
@@ -86,6 +87,9 @@ revideo match-ref runs/mi-reel refs/pelicula.npz
 revideo analyze replica.mp4 -o runs/mi-reel-replica
 revideo compare runs/mi-reel runs/mi-reel-replica      # fidelidad 0–100 por componente
 
+# 4. Copiar la gradación a tu material → LUT .cube (Resolve, Premiere, Final Cut, ffmpeg)
+revideo lut original.mp4 mi_toma.mp4 -o look.cube      # + look_lut.json y look_preview.jpg
+
 revideo report runs/mi-reel                            # regenerar informes
 revideo plan runs/mi-reel                              # regenerar el plan de réplica
 revideo tools                                          # catálogo de herramientas por presupuesto
@@ -97,6 +101,7 @@ revideo tools                                          # catálogo de herramient
 | `index-ref` | Huella perceptual de una película (solo hashes, no imágenes) |
 | `match-ref` | Fotograma exacto por plano; se fusiona en `analysis.json` e informes |
 | `compare` | Fidelidad 0–100 de una réplica. Video: ritmo 30 %, color 30 %, encuadre 15 %, cámara 15 %, sonido 10 % · foto: color, encuadre, óptica · audio: tempo, tonalidad, espectro, dinámica |
+| `lut` | Ajusta la gradación del original sobre tu propio material (curva tonal + split-tone + saturación) y la exporta como LUT 3D `.cube` (Adobe Cube 1.0). `--size 17/33/65`, `--strength 0–1` |
 | `plan` | Plan de réplica por presupuesto y condiciones |
 | `tools` | Catálogo de herramientas (modelo de precio y enlace oficial; precios **no** verificados) |
 | `report` | Regenera `report.md` y `report.html` |
@@ -104,7 +109,7 @@ revideo tools                                          # catálogo de herramient
 
 ## Validación
 
-34 tests con verdad conocida en CI (Linux, macOS, Windows) + pruebas con metraje real
+42 tests con verdad conocida en CI (Linux, macOS, Windows) + pruebas con metraje real
 ([detalle](docs/VALIDATION.md)):
 
 | Prueba real | Resultado |
@@ -115,6 +120,7 @@ revideo tools                                          # catálogo de herramient
 | Foto con EXIF + XMP de Lightroom (sintética) | Cámara, ajustes de Lightroom 1:1, foco en el centro, viñeta |
 | PNG con parámetros de Stable Diffusion (sintético) | Prompt, seed y sampler recuperados |
 | Acorde de La menor a 120 BPM (sintético) | 120,0 BPM · La menor |
+| LUT de *Big Buck Bunny* con gradación ffmpeg conocida, evaluado en fotogramas no vistos | ΔE medio 14,15 → 6,83; ffmpeg `lut3d` lee el `.cube` igual que revideo (±2/255) |
 
 ## Límites
 
