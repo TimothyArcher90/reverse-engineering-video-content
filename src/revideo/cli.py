@@ -60,6 +60,14 @@ def main(argv=None) -> int:
     pl = sub.add_parser("plan", help="(re)write replication_plan.md: per-shot specs, grade recipe, gear and tools per budget")
     pl.add_argument("analysis_dir")
 
+    lu = sub.add_parser("lut", help="copy a grade: fit the reference's look onto your footage → .cube 3D LUT")
+    lu.add_argument("reference", help="the look to copy (video or photo)")
+    lu.add_argument("source", help="your own footage, ungraded Rec.709/sRGB (video or photo)")
+    lu.add_argument("-o", "--out", default=None, help="output .cube (default: <reference>_look.cube)")
+    lu.add_argument("--size", type=int, default=33, help="LUT_3D_SIZE, 2–256 (17 light, 33 standard, 65 fine)")
+    lu.add_argument("--strength", type=float, default=1.0, help="0–1 blend with the identity")
+    lu.add_argument("--json", action="store_true")
+
     sub.add_parser("tools", help="list the tool catalog used by replication plans")
     sub.add_parser("doctor", help="check dependencies")
 
@@ -103,6 +111,17 @@ def main(argv=None) -> int:
         from .advise import write_plan
 
         print(f"replication plan → {write_plan(args.analysis_dir)}")
+        return 0
+
+    if args.cmd == "lut":
+        from .lut import make_lut, to_markdown
+
+        base = os.path.splitext(os.path.basename(args.reference.split("?")[0]))[0] or "reference"
+        out = args.out or f"{base}_look.cube"
+        rep = make_lut(args.reference, args.source, out, size=args.size, strength=args.strength)
+        with open(os.path.splitext(out)[0] + "_lut.json", "w", encoding="utf-8") as f:
+            json.dump(rep, f, ensure_ascii=False, indent=2)
+        print(json.dumps(rep, indent=2, ensure_ascii=False) if args.json else to_markdown(rep))
         return 0
 
     if args.cmd == "tools":

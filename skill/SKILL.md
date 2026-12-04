@@ -45,6 +45,7 @@ $RV analyze "<file-or-url>" -o runs/<name>     # video, photo (.jpg/.png/.webpâ€
   `replication_plan.md` for every input. Videos also get `dossier.md` (template),
   `contact_sheet.jpg`, `keyframes/`, and `audio.wav`.
 - Other commands: `index-ref`/`match-ref` (exact film frame), `compare` (replica score),
+  `lut` (copy the grade onto the user's footage as a `.cube`),
   `plan` (rewrite the plan), `tools` (catalog), `report`, `doctor`.
 - Useful video flags: `--threshold 0.2` gives more cuts and `0.45` fewer. `--engine scenedetect`
   uses a different cut detector, and `--whisper small` transcribes when there are no subtitles.
@@ -106,6 +107,11 @@ optics, tools per tier and an AI prompt per shot. Then:
   fps, lens class, Lightroom values.
 - For the edit, list shots in order with durations (the EDL), and cut on the beat when
   `cuts_on_beat_ratio` is high.
+- For the grade, when the user has footage of their own (even a test clip), bake the look into a LUT
+  instead of only describing it: `$RV lut <original> <their-footage> -o runs/<name>/look.cube`. It
+  prints the reference / before / after numbers and writes `look_preview.jpg`; show both. It is a
+  creative Rec.709 LUT: tell them to convert log footage to Rec.709 first, and to fit it on a shot
+  with the same camera and light. With no footage of theirs, give the recipe and offer the LUT.
 Use `references/replication_template.md` for the structure. It has a section for each kind:
 video, photo and audio.
 

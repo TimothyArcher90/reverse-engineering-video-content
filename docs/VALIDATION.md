@@ -4,7 +4,7 @@ What has been tested, how, and what the numbers were. Anything not listed here i
 
 ## 1. Automated tests (CI, every push)
 
-34 tests on synthetic videos, photos and audio with known ground truth (`tests/`):
+42 tests on synthetic videos, photos and audio with known ground truth (`tests/`):
 
 | Area | What is asserted |
 |---|---|
@@ -31,6 +31,13 @@ What has been tested, how, and what the numbers were. Anything not listed here i
 | Catalog | No price figures, HTTPS links, unique names, `prices_verified: false` |
 | Photo/audio compare | Identical input ≥ 99; photo vs audio refused |
 | Skill package | Built `.skill` unzipped and run with installs disabled → analysis from the bundled source |
+| LUT identity | Reference = source → table within 0.005 of identity, ΔE < 0.5 |
+| LUT known grade | Known film look (lifted blacks, ×1.35 contrast, teal shadows / orange highlights, −30 % saturation) fitted on one image, applied to an **unseen** image → mean ΔE 9.9 → 3.6 (asserted < 4.5 and < half); black point within 2.5 L*, contrast within 1.5 |
+| LUT white balance | Known warm shift (+R −B) → b* of the LUT output within 1.5 of the target |
+| LUT strength | 0 → identity (< 0.5/255); 0.5 → between 30 % and 70 % of the full effect |
+| `.cube` format | Header keywords, 125 rows for size 5, red changes fastest (rows 1, 5, 25 checked), round trip < 1e-6, size 1 refused |
+| `.cube` with ffmpeg | ffmpeg `lut3d` (trilinear) on our file = our own lookup within 2/255 per channel (independent reader) |
+| `lut` CLI | Two videos of *different scenes*: after the LUT, contrast and saturation close ≥ 3× the gap to the reference; p95 L* within 1.5; white balance a*/b* within 1 |
 
 CI runs lint (ruff) and the test suite on Linux (3.10, 3.12), macOS and Windows. A daily run repeats the suite on the newest dependencies and checks every catalog link.
 
@@ -48,6 +55,26 @@ recording of fireworks.
 | Derived "reel": BBB 2.5–4.0 s → 9:16 crop, **mirrored**, contrast/saturation/gamma/color-balance change, 720×1280, 30 fps, H.264 CRF 26, + one unrelated shot | reel frame 40 = BBB 3.833 s = frame 92 @ 24 fps; shot starts at 2.5 s | **frame 92, 00:00:03:20**, r = 0.981, pHash distance 2, crop `9:16@center`, mirrored = true; shot-start estimate **2.500 s** ✅ · unrelated shot: no match ✅ |
 | Timings (4-core container) | — | index 5 s film 0.3 s · analyze 3 s reel 1.4 s · match 0.5 s · analyze 39 s clip 2.4 s |
 
+### LUT on real footage (manual, 2026-12-04)
+
+*Big Buck Bunny* excerpt (OpenCV test data, © Blender Foundation, CC BY 3.0), split at 2.6 s. Both halves
+were graded with the same ffmpeg chain, the known answer:
+`curves=all='0/0.08 0.25/0.2 0.75/0.82 1/0.95',colorbalance=rs=-0.12:bs=0.12:rh=0.10:bh=-0.10,eq=saturation=0.75`.
+The LUT was fitted on the first half (`revideo lut a_ref.mp4 a_src.mp4`) and scored on 16 frames of the second
+half, which it never saw:
+
+| Bands | Mean ΔE76 before | after |
+|---|---|---|
+| 3 (first draft) | 14.15 | 7.77 |
+| **5 (shipped)** | 14.15 | **6.83** |
+| 6 | 14.15 | 6.19 (not shipped: more bands fit noise on short clips) |
+
+Before/after/reference table on the fitted half: p5/p50/p95 L* 0.53/27.28/79.34 → 4.75/21.84/84.80 (reference
+5.91/21.89/85.13), saturation 0.674 → 0.561 (0.554), white balance b* 20.53 → 11.91 (11.74). The look label
+"teal-and-orange split-tone" appears after the LUT, as in the reference.
+What is left (≈ 7 ΔE) is hue-dependent: `eq=saturation` and `colorbalance` act per RGB channel, and the
+model matches a*/b* per tonal band, not per hue.
+
 ## 3. Not yet validated
 
 - Feature-length reference films (indexing time and precision with thousands of similar frames).
@@ -57,6 +84,10 @@ recording of fireworks.
 - Photos straight from real phones/cameras (EXIF layouts vary by maker; HEIC is not decoded — convert to JPG).
 - Tool fingerprints on real exports from each editor: the rules match documented strings, but each app's
   export metadata has not been sampled here.
+- LUTs on log footage (S-Log3, V-Log, Apple Log): the LUT is creative Rec.709, so log needs a
+  conversion first; fits between different cameras and lighting are not measured.
+- Loading the `.cube` in Resolve, Premiere and Final Cut by hand. Only ffmpeg was checked here, as an
+  independent reader.
 - Catalog links: this environment's network policy blocked them; the daily workflow checks them on GitHub.
 - URL download through `yt-dlp` (network was not available in the validation environment).
 - The fidelity-score weights: they are a reasoned starting point, not calibrated against human judgement.
